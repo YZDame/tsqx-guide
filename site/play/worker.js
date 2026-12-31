@@ -1,7 +1,34 @@
-import { analyzeTsqx } from "tsqx-core";
-self.onmessage = ({ data: { source } }) => {
+import {
+  analyzeTsqx,
+  createFreePointDragSession,
+  createEditPatch,
+  encodeLabelDirection,
+} from "tsqx-core";
+const options = { theme: "okabe-ito" };
+function patch(source, { id, label, x, y, offset }) {
+  if (label) {
+    const direction = encodeLabelDirection(x, y, { offsetPt: offset }).token;
+    const p = createEditPatch(
+      source,
+      { kind: "setLabelDirection", targetIdOrSymbol: id, direction },
+      options,
+    );
+    if (!p.ok) throw Error(p.diagnostic?.message || "无法移动此标签");
+    return { source: p.source };
+  }
+  const drag = createFreePointDragSession(source, id, options);
+  if (!drag.ok) throw Error(drag.reason);
+  const commit = drag.session.buildCommitIntent(x, y);
+  if (!commit.ok) throw Error(commit.reason);
+  return {
+    source: commit.patchResult.source,
+    switched: commit.branchSwitches.length > 0,
+  };
+}
+self.onmessage = ({ data: { source, move } }) => {
   try {
-    const result = analyzeTsqx(source, { theme: "okabe-ito" });
+    const change = move ? patch(source, move) : null;
+    const result = analyzeTsqx(change?.source ?? source, options);
     const { scene, diagnostics, constraintReport: report } = result;
     const error = diagnostics.find(
       (d) => d.severity === "error" || d.fallbackRequired,
@@ -16,6 +43,7 @@ self.onmessage = ({ data: { source } }) => {
       (m) => m + "\n" + LDGEO,
     );
     self.postMessage({
+      change,
       svg: supported || null,
       asy,
       points: scene?.points,
