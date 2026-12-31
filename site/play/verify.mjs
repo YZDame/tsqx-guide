@@ -41,7 +41,15 @@ for (const { file } of JSON.parse(
     const variant = invariantSource(original, original);
     check(file, variant, true);
     assert.equal(output.checks, 4);
-    check("moved", variant.replace("(3, 3)", "(1, 2)"), true);
+    const drag = (x, y) =>
+      self.onmessage({
+        data: { source: variant, move: { id: "point:A", x, y } },
+      });
+    drag(1, 0);
+    assert.ok(output.error && !output.svg);
+    drag(1, 2);
+    assert.equal(output.change.source, variant.replace("(3, 3)", "(1, 2)"));
+    check("moved", output.change.source, true);
     assert.equal(output.checks, 4);
     for (const [key, x, y] of [
       ["D", 1, 0],

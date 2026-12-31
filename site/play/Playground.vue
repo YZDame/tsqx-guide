@@ -1,4 +1,5 @@
 <script setup>
+import Diagram from "./Diagram.vue";
 import { ref, onMounted, onUnmounted, computed } from "vue";
 import { withBase } from "vitepress";
 import examples from "../.vitepress/examples.json";
@@ -10,9 +11,6 @@ const editor = ref(null),
   archive = ref(""),
   message = ref(""),
   result = ref(null);
-const title = computed(
-  () => examples.find((x) => x.file === selected.value)?.title,
-);
 const link = (ext) => withBase("/" + selected.value + "." + ext);
 const live = computed(() =>
   selected.value === "reflection"
@@ -20,7 +18,20 @@ const live = computed(() =>
     : source.value,
 );
 let worker, debounce, timeout, controller;
+let pending = [];
+function move(request) {
+  if (worker) {
+    // Coalesce absolute coordinates within a drag, never across targets.
+    const last = pending.at(-1);
+    if (last && last.id === request.id && last.label === request.label)
+      pending.pop();
+    pending.push(request);
+    return;
+  }
+  run({ source: live.value, move: request });
+}
 function cancel() {
+  pending = [];
   clearTimeout(debounce);
   clearTimeout(timeout);
   worker?.terminate();
@@ -38,29 +49,39 @@ function preview() {
     message.value = "预览限 24,000 个字符、500 行。";
     return;
   }
-  debounce = setTimeout(() => {
-    const fail = () => {
-      cancel();
-      message.value = "预览超时或加载失败，请缩短代码，或查看手册原图。";
+  debounce = setTimeout(() => run({ source: live.value }), 160);
+}
+function run(request) {
+  const fail = () => {
+    cancel();
+    message.value = "预览超时或加载失败，请缩短代码，或查看手册原图。";
+  };
+  try {
+    const current = new Worker(withBase("/preview.js?v=2"));
+    worker = current;
+    timeout = setTimeout(fail, 4000);
+    current.onerror = () => {
+      if (worker === current) fail();
     };
-    try {
-      const current = new Worker(withBase("/preview.js"));
-      worker = current;
-      timeout = setTimeout(fail, 4000);
-      current.onerror = () => {
-        if (worker === current) fail();
-      };
-      current.onmessage = ({ data }) => {
-        if (worker === current) {
-          cancel();
+    current.onmessage = ({ data }) => {
+      if (worker === current) {
+        const next = pending;
+        cancel();
+        if (!request.move) result.value = data;
+        else if (data.svg) {
+          source.value = data.change.source;
           result.value = data;
-        }
-      };
-      current.postMessage({ source: live.value });
-    } catch {
-      fail();
-    }
-  }, 160);
+          message.value = data.change.switched ? "交点分支已切换。" : "";
+        } else
+          message.value = "移动未应用，构造退化或不支持此位置。" + data.error;
+        pending = next;
+        if (pending.length) move(pending.shift());
+      }
+    };
+    current.postMessage(request);
+  } catch {
+    fail();
+  }
 }
 async function load() {
   controller?.abort();
@@ -161,6 +182,7 @@ onUnmounted(() => {
     <div class="panels">
       <textarea
         ref="editor"
+        :disabled="!archive"
         aria-label="TSQX 源码"
         autocapitalize="off"
         autocomplete="off"
@@ -169,17 +191,9 @@ onUnmounted(() => {
         @input="edit"
         wrap="off"
       ></textarea>
-      <div class="canvas">
-        <img
-          v-if="result?.svg"
-          alt="当前源码的 SVG 快速预览"
-          :src="
-            'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(result.svg)
-          "
-        />
-        <span v-else>{{
-          result?.error ? "当前源码无法预览" : message || "正在计算…"
-        }}</span>
+      <Diagram v-if="result?.svg" :svg="result.svg" @move="move" />
+      <div v-else class="canvas">
+        {{ result?.error ? "当前源码无法预览" : message || "正在计算…" }}
       </div>
     </div>
     <div role="status" class="feedback">
@@ -267,11 +281,7 @@ textarea {
   background: white;
   color: #253646;
 }
-.canvas img {
-  width: 100%;
-  height: 320px;
-  object-fit: contain;
-}
+
 textarea {
   resize: vertical;
   font: 14px/24px var(--vp-font-family-mono);
@@ -298,9 +308,6 @@ summary {
   }
   .canvas {
     height: 245px;
-  }
-  .canvas img {
-    height: 220px;
   }
 }
 </style>
