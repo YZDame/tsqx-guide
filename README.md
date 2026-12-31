@@ -1,6 +1,6 @@
 # TSQX 几何作图手册
 
-[阅读 PDF](book/examples/tsqx_example.pdf) · [中文指南](book/README.md) · [English](book/README_EN.md)
+[在线教程](https://yzdame.github.io/tsqx-guide/) · [阅读 PDF](book/examples/tsqx_example.pdf) · [中文指南](book/README.md) · [English](book/README_EN.md)
 
 语言与 CLI 以 [上游 v2.0.0](https://github.com/vEnhance/tsqx/tree/v2.0.0) 为准。本项目保留手册、主题、例图和构建脚本。许可证见 LICENSE。
 
