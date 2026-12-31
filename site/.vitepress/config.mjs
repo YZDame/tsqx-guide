@@ -41,6 +41,7 @@ export default defineConfig({
     lightModeSwitchTitle: "浅色模式",
     darkModeSwitchTitle: "深色模式",
     nav: [
+      { text: "在线作图", link: "/playground" },
       { text: "手册 PDF", link: "/tsqx-guide/manual.pdf", target: "_blank" },
       {
         text: "配套工具",

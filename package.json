@@ -6,7 +6,7 @@
     "vue": "3.5.48"
   },
   "scripts": {
-    "build": "node site/build.mjs && vitepress build site",
+    "build": "node site/play/bundle.mjs && node site/build.mjs && vitepress build site",
     "start": "vitepress preview site"
   }
 }

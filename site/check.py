@@ -25,7 +25,7 @@ with sync_playwright() as p:
     page.locator('.VPNavBarAppearance button').first.click()
     page.locator('html:not(.dark)').wait_for()
     pages = page.locator('.VPSidebar a').evaluate_all('a=>[...new Set(a.map(l=>l.href))]')
-    assert len(pages)==16,pages
+    assert len(pages)==17,pages
     targets=set()
     for width in [1440,390,320]:
         page.set_viewport_size(dict(width=width,height=1000))
@@ -44,7 +44,7 @@ with sync_playwright() as p:
                     img.scroll_into_view_if_needed()
                     page.wait_for_function('Array.from(document.querySelectorAll("main img")).every(i=>i.naturalWidth>0)')
                 if 'lesson-' in url or 'ai.html' in url:
-                    href=page.locator('.tsqx-example a').evaluate('e=>e.href')
+                    href=page.locator('.tsqx-example a[download]').evaluate('e=>e.href')
                     assert page.request.get(href).body()==Path('book/examples/figures',href.split('/')[-1]).read_bytes()
                     assert page.locator('.language-tsqx pre .line span').count()>5
             if width==390 and 'lesson-4' in url:
@@ -62,4 +62,4 @@ with sync_playwright() as p:
         assert target.startswith(base) and page.request.head(target).ok,target
     assert page.request.get(base+'manual.pdf').body()==Path('book/examples/tsqx_example.pdf').read_bytes()
     assert not errors,errors
-    print('16 pages, 3 viewport widths,',len(targets),'local targets passed')
+    print('17 pages, 3 viewport widths,',len(targets),'local targets passed')

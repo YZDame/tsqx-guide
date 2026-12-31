@@ -6,3 +6,4 @@ __pycache__/
 site/content/
 site/.vitepress/cache/
 site/.vitepress/nav.json
+site/.vitepress/examples.json

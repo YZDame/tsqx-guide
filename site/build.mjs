@@ -166,7 +166,20 @@ write(
   "site/.vitepress/nav.json",
   JSON.stringify([
     home,
+    { text: "在线作图", link: "/playground" },
     { text: "教程", items: guides },
     { text: "经典几何构型", items: gallery },
   ]),
+);
+write(
+  "site/.vitepress/examples.json",
+  JSON.stringify([
+    { file: "reflection", title: "对称点与第二交点" },
+    ...lessons.map(({ file, title }) => ({ file, title })),
+  ]),
+);
+chapter(
+  "playground",
+  "在线作图",
+  "<Playground />\n\n## 预览与排印\n\n编辑后在浏览器内计算，源码不会上传。例 1–7 支持 SVG 快速预览，例 8 使用自定义 Asymptote 函数，请查看归档原图。反射题采用等距与对称关系检查，允许移动 A。隐藏向量 V 与 C 同坐标、交点 X 与垂足 D 重合是预期现象。\n\n预览采用 Okabe–Ito，点名使用简化数学标签。下载的 .asy 已内联 ldgeo，请审查源码后在本地用 Asymptote 和 TeX 排印。本站不运行任意 Asymptote 代码。原图与 PDF 始终对应归档示例。\n\n[共享核心许可](compiler-license.txt)",
 );
