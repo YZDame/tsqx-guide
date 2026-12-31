@@ -18,16 +18,20 @@ const live = computed(() =>
     : source.value,
 );
 let worker, debounce, timeout, controller;
-let pending;
+let pending = [];
 function move(request) {
   if (worker) {
-    pending = request;
+    // Coalesce absolute coordinates within a drag, never across targets.
+    const last = pending.at(-1);
+    if (last && last.id === request.id && last.label === request.label)
+      pending.pop();
+    pending.push(request);
     return;
   }
-  run(request);
+  run({ source: live.value, move: request });
 }
 function cancel() {
-  pending = null;
+  pending = [];
   clearTimeout(debounce);
   clearTimeout(timeout);
   worker?.terminate();
@@ -70,7 +74,8 @@ function run(request) {
           message.value = data.change.switched ? "交点分支已切换。" : "";
         } else
           message.value = "移动未应用，构造退化或不支持此位置。" + data.error;
-        if (next) run(next);
+        pending = next;
+        if (pending.length) move(pending.shift());
       }
     };
     current.postMessage(request);
@@ -186,12 +191,7 @@ onUnmounted(() => {
         @input="edit"
         wrap="off"
       ></textarea>
-      <Diagram
-        v-if="result?.svg"
-        :source="live"
-        :svg="result.svg"
-        @move="move"
-      />
+      <Diagram v-if="result?.svg" :svg="result.svg" @move="move" />
       <div v-else class="canvas">
         {{ result?.error ? "当前源码无法预览" : message || "正在计算…" }}
       </div>

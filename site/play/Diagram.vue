@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-const props = defineProps(["svg", "source"]);
+const props = defineProps(["svg"]);
 const emit = defineEmits(["move"]);
 const labels = ref(false);
 const frame = ref();
@@ -55,26 +55,23 @@ function start(e, h) {
     h,
     x: e.clientX,
     y: e.clientY,
-    source: props.source,
+
     ratio: graph.value.width / frame.value.getBoundingClientRect().width,
   };
 }
-function move(h, source, dx, dy) {
+function move(h, dx, dy) {
   emit("move", {
-    source,
-    move: {
-      id: h.id,
-      label: h.label,
-      offset: h.offset,
-      x: h.originX + dx / h.scale,
-      y: h.originY - dy / h.scale,
-    },
+    id: h.id,
+    label: h.label,
+    offset: h.offset,
+    x: h.originX + dx / h.scale,
+    y: h.originY - dy / h.scale,
   });
 }
 function update(e) {
   if (drag?.pointer !== e.pointerId) return;
-  const { h, x, y, source, ratio } = drag;
-  move(h, source, (e.clientX - x) * ratio, (e.clientY - y) * ratio);
+  const { h, x, y, ratio } = drag;
+  move(h, (e.clientX - x) * ratio, (e.clientY - y) * ratio);
 }
 function key(e, h) {
   const delta = {
@@ -86,7 +83,7 @@ function key(e, h) {
   if (!delta) return;
   e.preventDefault();
   const step = e.shiftKey ? 10 : 3;
-  move(h, props.source, delta[0] * step, delta[1] * step);
+  move(h, delta[0] * step, delta[1] * step);
 }
 </script>
 <template>

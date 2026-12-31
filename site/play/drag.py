@@ -44,6 +44,16 @@ with sync_playwright() as p:
             button("重置").click()
             expect(src).to_have_value(original)
             expect(handle).to_be_visible()
+            if slug=="lesson-2":
+                # Dispatch both before the first Worker can return to the event loop.
+                example.evaluate("""el=>{
+                  for (const name of ['A','B'])
+                    el.querySelector('[aria-label="自由点 '+name+'"]').dispatchEvent(
+                      new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
+                }""")
+                page.wait_for_function("""old=>[1,2].every(i=>
+                  document.querySelector('.play textarea').value.split('\\n')[i]!==old[i])""",
+                  arg=original.splitlines(),timeout=5000)
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             button("返回原图").click()
             expect(static).to_be_visible()
