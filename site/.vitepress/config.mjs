@@ -1,4 +1,5 @@
 import { defineConfig } from "vitepress";
+import english from "./en-nav.json";
 import sidebar from "./nav.json";
 export default defineConfig({
   lang: "zh-CN",
@@ -31,7 +32,42 @@ export default defineConfig({
       },
     ],
   },
+  locales: {
+    root: { label: "简体中文", lang: "zh-CN" },
+    en: {
+      label: "English",
+      lang: "en",
+      title: "TSQX Guide",
+      description: "Geometry tutorials and interactive constructions",
+      themeConfig: {
+        sidebar: english,
+        outline: { level: [2, 3], label: "On this page" },
+        docFooter: { prev: "Previous", next: "Next" },
+        sidebarMenuLabel: "Menu",
+        returnToTopLabel: "Back to top",
+        darkModeSwitchLabel: "Appearance",
+        lightModeSwitchTitle: "Light mode",
+        darkModeSwitchTitle: "Dark mode",
+        nav: [
+          { text: "Guide", link: "/en/" },
+          { text: "Playground", link: "/en/playground" },
+          {
+            text: "PDF (中文)",
+            link: "/tsqx-guide/manual.pdf",
+            target: "_blank",
+          },
+        ],
+      },
+    },
+  },
   themeConfig: {
+    socialLinks: [
+      {
+        icon: "github",
+        link: "https://github.com/YZDame/tsqx-guide",
+        ariaLabel: "TSQX Guide · GitHub",
+      },
+    ],
     sidebar,
     outline: { level: [2, 3], label: "本页目录" },
     docFooter: { prev: "上一章", next: "下一章" },
@@ -61,6 +97,23 @@ export default defineConfig({
     search: {
       provider: "local",
       options: {
+        locales: {
+          en: {
+            translations: {
+              button: { buttonText: "Search", buttonAriaLabel: "Search" },
+              modal: {
+                displayDetails: "Display details",
+                resetButtonTitle: "Reset",
+                noResultsText: "No results",
+                footer: {
+                  selectText: "select",
+                  navigateText: "navigate",
+                  closeText: "close",
+                },
+              },
+            },
+          },
+        },
         miniSearch: {
           options: {
             // MiniSearch uses prefix matching. Index Chinese word starts even without spaces.

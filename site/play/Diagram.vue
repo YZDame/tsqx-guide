@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-const props = defineProps(["svg"]);
+const props = defineProps(["svg", "en"]);
 const emit = defineEmits(["move"]);
 const labels = ref(false);
 const frame = ref();
@@ -90,12 +90,24 @@ function key(e, h) {
   <div class="diagram">
     <div class="mode">
       <button :aria-pressed="labels" @click="labels = !labels">
-        {{ labels ? "改拖自由点" : "改拖标签" }}
+        {{
+          en
+            ? labels
+              ? "Move points"
+              : "Move labels"
+            : labels
+              ? "改拖自由点"
+              : "改拖标签"
+        }}
       </button>
       <span>{{
-        visible.length
-          ? (labels ? "标签" : "自由点") + " · 拖动或用方向键"
-          : "无可拖动目标"
+        en
+          ? visible.length
+            ? "Drag or use arrow keys"
+            : "No draggable targets"
+          : visible.length
+            ? (labels ? "标签" : "自由点") + " · 拖动或用方向键"
+            : "无可拖动目标"
       }}</span>
     </div>
     <div class="canvas">
@@ -104,11 +116,12 @@ function key(e, h) {
         class="frame"
         :style="{
           aspectRatio: graph.width + '/' + graph.height,
-          width: 'min(100%, ' + (graph.width / graph.height) * 280 + 'px)',
+          width:
+            'min(100%, calc(' + graph.width / graph.height + ' * var(--plot)))',
         }"
       >
         <img
-          alt="当前源码的 SVG 快速预览"
+          :alt="en ? 'SVG preview' : '当前源码的 SVG 快速预览'"
           draggable="false"
           :src="'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)"
         />
@@ -116,7 +129,15 @@ function key(e, h) {
           v-for="h in visible"
           :key="h.key"
           class="handle"
-          :aria-label="(labels ? '标签 ' : '自由点 ') + h.name"
+          :aria-label="
+            (en
+              ? labels
+                ? 'Label '
+                : 'Free point '
+              : labels
+                ? '标签 '
+                : '自由点 ') + h.name
+          "
           :style="{
             left: (h.x / graph.width) * 100 + '%',
             top: (h.y / graph.height) * 100 + '%',
@@ -131,12 +152,18 @@ function key(e, h) {
   </div>
 </template>
 <style scoped>
+.diagram {
+  display: flex;
+  flex-direction: column-reverse;
+  flex: 1;
+}
 .mode {
   display: flex;
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 6px;
+  padding: 7px 14px;
+  color: var(--vp-c-text-2);
   font-size: 13px;
 }
 .mode button {
@@ -148,9 +175,12 @@ function key(e, h) {
 .canvas {
   display: grid;
   justify-items: center;
-  background: white;
+  background: var(--paper);
+  align-items: center;
+  flex: 1;
   padding: 18px;
-  border-radius: 8px;
+  border-radius: 0;
+  border-inline: none !important;
   border: 1px solid var(--vp-c-divider);
 }
 .frame {
@@ -175,7 +205,7 @@ function key(e, h) {
   content: "";
   position: absolute;
   inset: 6px;
-  border: 2px solid #0072b2;
+  border: 1.5px solid var(--ring, #0072b2);
   background: #0072b21a;
   border-radius: 50%;
 }

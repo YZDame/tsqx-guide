@@ -1,5 +1,11 @@
 import { execFileSync as run } from "node:child_process";
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+  mkdirSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "esbuild";
@@ -26,11 +32,7 @@ try {
     out + "compiler-license.txt",
     git("show", "FETCH_HEAD:LICENSE"),
   );
-  const ldgeo = run(
-    "python3",
-    ["book/scripts/tsqx_theme.py", "--from-asy", "--theme", "okabe-ito"],
-    { input: "\n" },
-  ).toString();
+  const ldgeo = readFileSync("book/templates/tsqx/ldgeo.asy", "utf8");
   await build({
     entryPoints: ["site/play/worker.js"],
     bundle: true,

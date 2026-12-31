@@ -37,7 +37,7 @@ with sync_playwright() as p:
         expect(src).to_have_value(original)
         expect(status).to_contain_text('4 项')
         for i in range(1,9):
-            page.locator('.play select').select_option(index=i)
+            page.locator('.play header select').select_option(index=i)
             expect(status).to_contain_text('请查看原图' if i==8 else 'SVG 快速预览')
             if i<8:
                 page.wait_for_function('document.querySelector(".canvas img")?.naturalWidth > 0')

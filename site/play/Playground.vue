@@ -1,16 +1,47 @@
 <script setup>
+import { highlight } from "./highlight.js";
+import { watch, nextTick } from "vue";
 import Diagram from "./Diagram.vue";
 import { ref, onMounted, onUnmounted, computed } from "vue";
-import { withBase } from "vitepress";
+import { canvasSvg, png } from "./canvas.js";
+import { withBase, useData } from "vitepress";
 import examples from "../.vitepress/examples.json";
 import { invariantSource } from "./reflection.mjs";
 const props = defineProps({ file: String });
-const selected = ref(props.file || "reflection");
+const { lang } = useData();
+const en = computed(() => lang.value === "en");
+const t = (zh, english) => (en.value ? english : zh);
+const theme = ref("okabe-ito"),
+  dark = ref(false),
+  gutter = ref();
+const selected = ref(props.file || "fig4_ninepoint");
+const art = computed(() => canvasSvg(result.value?.svg, dark.value));
+async function exportPng() {
+  try {
+    const name = selected.value;
+    download("png", await png(art.value), name);
+  } catch {
+    message.value = t("PNG 导出失败", "PNG export failed");
+  }
+}
+const mirror = ref();
+const colored = computed(() =>
+  source.value.length <= 24000 ? highlight(source.value) : [],
+);
+function sync() {
+  if (!gutter.value) return;
+  const { scrollTop, scrollLeft } = editor.value;
+  gutter.value.scrollTop = scrollTop;
+  mirror.value.style.transform =
+    "translate(" + -scrollLeft + "px," + -scrollTop + "px)";
+}
+
 const editor = ref(null),
   source = ref(""),
   archive = ref(""),
   message = ref(""),
   result = ref(null);
+watch(source, () => nextTick(sync));
 const link = (ext) => withBase("/" + selected.value + "." + ext);
 const live = computed(() =>
   selected.value === "reflection"
@@ -42,11 +73,14 @@ function preview() {
   result.value = null;
   message.value = "";
   if (!source.value.trim()) {
-    message.value = "请输入 TSQX 源码。";
+    message.value = t("请输入 TSQX 源码。", "Enter TSQX source.");
     return;
   }
   if (source.value.length > 24000 || source.value.split("\n").length > 500) {
-    message.value = "预览限 24,000 个字符、500 行。";
+    message.value = t(
+      "预览限 24,000 个字符、500 行。",
+      "Limit: 24,000 characters and 500 lines.",
+    );
     return;
   }
   debounce = setTimeout(() => run({ source: live.value }), 160);
@@ -54,10 +88,13 @@ function preview() {
 function run(request) {
   const fail = () => {
     cancel();
-    message.value = "预览超时或加载失败，请缩短代码，或查看手册原图。";
+    message.value = t(
+      "预览超时或加载失败，请缩短代码，或查看手册原图。",
+      "Preview unavailable. Shorten the source or use the original.",
+    );
   };
   try {
-    const current = new Worker(withBase("/preview.js?v=2"));
+    const current = new Worker(withBase("/preview.js?v=3"));
     worker = current;
     timeout = setTimeout(fail, 4000);
     current.onerror = () => {
@@ -71,14 +108,20 @@ function run(request) {
         else if (data.svg) {
           source.value = data.change.source;
           result.value = data;
-          message.value = data.change.switched ? "交点分支已切换。" : "";
+          message.value = data.change.switched
+            ? t("交点分支已切换。", "Intersection branch changed.")
+            : "";
         } else
-          message.value = "移动未应用，构造退化或不支持此位置。" + data.error;
+          message.value =
+            t(
+              "移动未应用，构造退化或不支持此位置。",
+              "Move rejected. Degenerate or unsupported position. ",
+            ) + data.error;
         pending = next;
         if (pending.length) move(pending.shift());
       }
     };
-    current.postMessage(request);
+    current.postMessage({ ...request, theme: theme.value, en: en.value });
   } catch {
     fail();
   }
@@ -88,7 +131,7 @@ async function load() {
   cancel();
   archive.value = source.value = "";
   result.value = null;
-  message.value = "正在读取示例…";
+  message.value = t("正在读取示例…", "Loading…");
   const request = new AbortController();
   controller = request;
   try {
@@ -100,7 +143,10 @@ async function load() {
     reset();
   } catch {
     if (controller === request)
-      message.value = "读取失败。请查看手册原图或重试。";
+      message.value = t(
+        "读取失败。请查看手册原图或重试。",
+        "Load failed. Retry or view the original.",
+      );
   }
 }
 function reset() {
@@ -108,9 +154,14 @@ function reset() {
   preview();
 }
 function edit(e) {
+  const cursor = e.target.selectionStart;
   source.value = e.target.value;
-  if (selected.value === "reflection" && source.value !== archive.value)
+  if (selected.value === "reflection" && source.value !== archive.value) {
     source.value = live.value;
+    nextTick(() => {
+      editor.value?.setSelectionRange(cursor, cursor);
+    });
+  }
   preview();
 }
 function locate(line) {
@@ -126,17 +177,27 @@ function locate(line) {
 async function copy() {
   try {
     await navigator.clipboard.writeText(source.value);
-    message.value = "已复制源码。";
+    message.value = t("已复制源码。", "Copied.");
   } catch {
     editor.value.select();
-    message.value = "已选中源码，请手动复制。";
+    message.value = t(
+      "已选中源码，请手动复制。",
+      "Source selected. Copy it manually.",
+    );
   }
 }
-function download(ext, text) {
+function download(ext, text, name = selected.value) {
   const anchor = document.createElement("a");
-  anchor.download = selected.value + "." + ext;
+  anchor.download = name + "." + ext;
   anchor.href = URL.createObjectURL(
-    new Blob([text], { type: "text/plain;charset=utf-8" }),
+    text instanceof Blob
+      ? text
+      : new Blob([text], {
+          type:
+            ext === "svg"
+              ? "image/svg+xml;charset=utf-8"
+              : "text/plain;charset=utf-8",
+        }),
   );
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 3000);
@@ -154,160 +215,423 @@ onUnmounted(() => {
 });
 </script>
 <template>
-  <div class="play">
-    <div class="tools">
+  <div class="play" :class="{ studio: !file, embedded: file, night: dark }">
+    <header v-if="!file" class="bar">
+      <h1>{{ t("在线作图", "Playground") }}</h1>
       <select
-        v-if="!file"
         v-model="selected"
-        aria-label="选择例题"
+        :aria-label="t('选择例题', 'Example')"
         @change="load"
       >
         <option v-for="x in examples" :key="x.file" :value="x.file">
-          {{ x.title }}
+          {{ en ? x.en : x.title }}
         </option>
       </select>
-      <button @click="reset" :disabled="!archive">重置</button
-      ><button @click="copy">复制</button>
-      <button :disabled="!source" @click="download('tsqx', source)">
-        下载 .tsqx
-      </button>
-      <button :disabled="!result?.asy" @click="download('asy', result.asy)">
-        下载 .asy
-      </button>
-    </div>
-    <small v-if="selected === 'reflection'"
-      >试把 A 改为 (1, 2)。预览与 .asy
-      使用对称及等距断言，首次编辑会替换四条原断言。重置恢复归档原文。</small
-    >
+    </header>
     <div class="panels">
-      <textarea
-        ref="editor"
-        :disabled="!archive"
-        aria-label="TSQX 源码"
-        autocapitalize="off"
-        autocomplete="off"
-        spellcheck="false"
-        :value="source"
-        @input="edit"
-        wrap="off"
-      ></textarea>
-      <Diagram v-if="result?.svg" :svg="result.svg" @move="move" />
-      <div v-else class="canvas">
-        {{ result?.error ? "当前源码无法预览" : message || "正在计算…" }}
-      </div>
+      <section class="panel code">
+        <div class="bar">
+          <strong><span class="symbol">&lt;/&gt;</span> TSQX</strong>
+          <button :disabled="!archive" @click="reset">
+            {{ t("重置", "Reset") }}
+          </button>
+          <button @click="copy">{{ t("复制", "Copy") }}</button>
+        </div>
+        <div class="input">
+          <div ref="gutter" aria-hidden="true">
+            {{
+              source
+                .split("\n")
+                .slice(0, 3000)
+                .map((_, i) => i + 1)
+                .join("\n")
+            }}
+          </div>
+          <aside aria-hidden="true">
+            <code ref="mirror"
+              ><span
+                v-for="([word, kind], i) in colored"
+                :key="i"
+                :class="'tok' + kind"
+                >{{ word }}</span
+              ></code
+            >
+          </aside>
+          <textarea
+            :class="{ colored: colored.length }"
+            ref="editor"
+            :disabled="!archive"
+            :aria-label="t('TSQX 源码', 'TSQX source')"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+            :value="source"
+            @input="edit"
+            @scroll="sync"
+            wrap="off"
+          ></textarea>
+        </div>
+        <div class="bar files">
+          <button :disabled="!source" @click="download('tsqx', source)">
+            {{ t("下载", "Download") }} .tsqx
+          </button>
+          <button :disabled="!result?.asy" @click="download('asy', result.asy)">
+            {{ t("下载", "Download") }} .asy
+          </button>
+        </div>
+      </section>
+      <section class="panel preview">
+        <div class="bar">
+          <strong>{{ t("预览", "Preview") }}</strong>
+          <select
+            v-model="theme"
+            :aria-label="t('配色主题', 'Palette')"
+            @change="preview"
+          >
+            <option
+              v-for="(label, id) in {
+                'okabe-ito': 'Okabe–Ito',
+                latte: 'Latte',
+                'tol-muted': 'Tol Muted',
+                matlab: 'MATLAB',
+                flexoki: 'Flexoki',
+                print: 'Print',
+              }"
+              :value="id"
+            >
+              {{ label }}
+            </option>
+          </select>
+          <button
+            class="light"
+            :aria-pressed="dark"
+            :aria-label="t('深色画布', 'Dark canvas')"
+            :title="t('切换画布明暗', 'Toggle canvas background')"
+            @click="dark = !dark"
+          >
+            {{ dark ? "☾" : "☀" }}
+            {{ dark ? t("深色", "Dark") : t("浅色", "Light") }}
+          </button>
+        </div>
+        <Diagram v-if="art" :svg="art" :en="en" @move="move" />
+        <div v-else class="empty">
+          {{
+            result?.error
+              ? t("无法预览", "Preview unavailable")
+              : message || t("计算中…", "Rendering…")
+          }}
+        </div>
+        <div class="bar files">
+          <span>{{ t("导出", "Export") }}</span>
+          <button :disabled="!art" @click="download('svg', art)">↓ SVG</button>
+          <button class="primary" :disabled="!art" @click="exportPng">
+            ↓ PNG
+          </button>
+        </div>
+      </section>
     </div>
-    <div role="status" class="feedback">
+    <div class="feedback" role="status">
       {{ message }}
       <template v-if="result?.error"
         ><button v-if="result.line" @click="locate(result.line)">
-          第 {{ result.line }} 行
+          {{ t("行", "Line") }} {{ result.line }}
         </button>
-        {{ result.error }} 请查看原图或用本地 Asymptote 复核。</template
+        {{ result.error }}
+        {{
+          t(
+            "请查看原图或用本地 Asymptote 复核。",
+            "View the original or compile with Asymptote locally.",
+          )
+        }}</template
       >
-      <template v-else-if="result?.svg"
-        >SVG 快速预览 · {{ result.checks }} 项数值检查通过 ·
-        非正式排印</template
+      <template v-else-if="art"
+        ><span class="dot"></span>{{ t("SVG 快速预览", "SVG preview") }} ·
+        {{ result.checks }} {{ t("项数值检查通过", "checks passed") }}</template
       >
+      <button v-if="!archive" @click="load">{{ t("重试", "Retry") }}</button>
     </div>
+    <footer>
+      <a :href="link('svg')" target="_blank">{{
+        t("手册原图 SVG", "Original SVG")
+      }}</a>
+      <a :href="withBase('/manual.pdf')" target="_blank">{{
+        t("完整 PDF", "Manual (Chinese)")
+      }}</a>
+      <a :href="link('tsqx')" download>{{
+        t("归档源码", "Original source")
+      }}</a>
+      <a :href="withBase('/compiler-license.txt')">{{
+        t("核心许可", "Core license")
+      }}</a>
+    </footer>
+    <small v-if="selected === 'reflection'">{{
+      t(
+        "首次编辑会将固定断言改为对称与等距检查，重置恢复原文。",
+        "Editing replaces fixed assertions with symmetry and distance checks. Reset restores the original.",
+      )
+    }}</small>
     <details v-if="result?.warnings?.length">
-      <summary>{{ result.warnings.length }} 条提示</summary>
+      <summary>
+        {{ result.warnings.length }} {{ t("条提示", "warnings") }}
+      </summary>
       <div v-for="w in result.warnings">
-        <button v-if="w.line" @click="locate(w.line)">第 {{ w.line }} 行</button
+        <button v-if="w.line" @click="locate(w.line)">
+          {{ t("行", "Line") }} {{ w.line }}</button
         >{{ w.message }}
       </div>
     </details>
-    <details v-if="result?.svg">
-      <summary>查看点坐标</summary>
+    <details v-if="art">
+      <summary>{{ t("查看点坐标", "Point coordinates") }}</summary>
       <span v-for="(p, k) in result.points" :key="k"
         >{{ k }} = ({{ +p.x.toFixed(4) }}, {{ +p.y.toFixed(4) }})　</span
       >
     </details>
-    <div class="tools">
-      <a :href="link('svg')" target="_blank">手册原图 SVG</a
-      ><a :href="withBase('/manual.pdf')" target="_blank">完整 PDF</a
-      ><a :href="link('tsqx')" download>归档源码</a
-      ><button v-if="!archive" @click="load">重试</button>
-    </div>
   </div>
 </template>
 <style scoped>
 .play {
-  margin: 20px 0;
+  --plot: 265px;
+  --paper: white;
   text-align: left;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.6;
+  margin: 18px auto;
+  color: var(--vp-c-text-1);
 }
-.tools {
+.studio {
+  --plot: clamp(310px, calc(100dvh - 410px), 850px);
+  max-width: 1680px;
+  padding: 0 clamp(12px, 3vw, 56px) 26px;
+}
+.night {
+  --paper: #141e30;
+  --ring: #72caff;
+}
+.bar,
+footer,
+.feedback {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
-  margin: 12px 0;
+  flex-wrap: wrap;
+}
+header.bar {
+  margin: 20px 0;
+  gap: 18px;
+}
+h1 {
+  font-weight: 650;
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  gap: 16px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px #14294a07;
+}
+.panel .bar {
+  padding: 9px 14px;
+  background: var(--vp-c-bg-soft);
+  min-height: 56px;
+}
+strong {
+  margin-right: auto;
+  font-weight: 600;
+}
+.symbol {
+  font: 600 15px var(--vp-font-family-mono);
+  color: var(--vp-c-brand-1);
+  margin-right: 6px;
 }
 button,
 select {
   border: 1px solid var(--vp-c-divider);
-  padding: 6px 10px;
-  border-radius: 6px;
-  color: var(--vp-c-brand-1);
   background: var(--vp-c-bg);
-  cursor: pointer;
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  border-radius: 7px;
+  padding: 5px 11px;
   max-width: 100%;
-  min-height: 40px;
+  min-height: 34px;
+  cursor: pointer;
 }
-button:hover {
-  background: var(--vp-c-brand-soft);
+select {
+  appearance: auto;
+  padding-right: 6px;
+}
+button:hover,
+select:hover {
+  border-color: var(--vp-c-brand-1);
+}
+.primary {
+  background: #006595;
+  color: white;
 }
 button:disabled {
   opacity: 0.45;
+  cursor: default;
 }
-.panels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 10px 0;
+.input {
+  position: relative;
+  flex: 1;
+  min-height: 310px;
+  border-block: 1px solid var(--vp-c-divider);
 }
-.canvas,
+textarea,
+.input code,
+.input div {
+  position: absolute;
+  inset: 0;
+  padding: 16px 12px;
+  white-space: pre;
+  font: 14px/24px var(--vp-font-family-mono);
+  tab-size: 2;
+}
+.input div {
+  overflow: hidden;
+  width: 48px;
+  text-align: right;
+  color: var(--vp-c-text-3);
+  background: var(--vp-c-bg-soft);
+  user-select: none;
+  padding-bottom: 50px;
+}
+.input aside {
+  position: absolute;
+  inset: 0 0 0 48px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.input code {
+  display: block;
+  min-width: max-content;
+  height: max-content;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  border-radius: 0;
+}
+.input .tok1 {
+  color: var(--vp-c-text-2);
+}
+.tok2,
+.tok4 {
+  color: var(--vp-c-green-1);
+}
+.tok3 {
+  color: var(--vp-c-purple-1);
+}
+.tok5 {
+  color: var(--vp-c-brand-1);
+}
+textarea.colored {
+  color: transparent;
+  caret-color: var(--vp-c-text-1);
+  background: transparent;
+}
+textarea::selection {
+  background: #419de254;
+}
+@media (forced-colors: active) {
+  .input aside {
+    display: none;
+  }
+  textarea.colored {
+    color: CanvasText;
+  }
+}
 textarea {
-  width: 100%;
-  height: 345px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 10px;
+  width: calc(100% - 48px);
+  height: 100%;
+  left: 48px;
+  resize: none;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
 }
-.canvas {
+.empty {
+  flex: 1;
   display: grid;
   place-items: center;
-  background: white;
-  color: #253646;
+  padding: 24px;
+  color: var(--vp-c-text-2);
 }
-
-textarea {
-  resize: vertical;
-  font: 14px/24px var(--vp-font-family-mono);
-  background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-}
-.play :focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+.files {
+  justify-content: flex-end;
+  color: var(--vp-c-text-2);
 }
 .feedback {
+  margin: 14px 0 6px;
+  overflow-wrap: anywhere;
+  color: var(--vp-c-text-2);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #15976c;
+}
+footer {
+  gap: 16px;
+  margin-bottom: 8px;
+}
+footer a {
   color: var(--vp-c-brand-1);
+  font-size: 13px;
 }
 summary {
   cursor: pointer;
+  color: var(--vp-c-text-2);
 }
-@media (max-width: 760px) {
+.play :focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
+}
+.embedded .panels {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.embedded .input {
+  min-height: 190px;
+}
+@media (max-width: 800px) {
   .panels {
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
-  textarea {
-    height: 190px;
+  .input {
+    min-height: clamp(160px, 24dvh, 280px);
+  }
+  textarea,
+  .input code,
+  .input div {
     font-size: 16px;
   }
-  .canvas {
-    height: 245px;
+  .studio {
+    --plot: 270px;
+    margin: 10px auto;
+  }
+  header.bar {
+    gap: 8px;
+    margin: 10px 0;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  .panel .bar {
+    padding: 6px 8px;
+    gap: 5px;
+    min-height: 46px;
+  }
+  button,
+  select {
+    padding: 5px 7px;
   }
 }
 </style>

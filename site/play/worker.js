@@ -1,4 +1,5 @@
 import {
+  inlineLdgeoContentIntoAsy,
   analyzeTsqx,
   createFreePointDragSession,
   createEditPatch,
@@ -25,8 +26,9 @@ function patch(source, { id, label, x, y, offset }) {
     switched: commit.branchSwitches.length > 0,
   };
 }
-self.onmessage = ({ data: { source, move } }) => {
+self.onmessage = ({ data: { source, move, theme = "okabe-ito", en } }) => {
   try {
+    options.theme = theme;
     const change = move ? patch(source, move) : null;
     const result = analyzeTsqx(change?.source ?? source, options);
     const { scene, diagnostics, constraintReport: report } = result;
@@ -38,10 +40,9 @@ self.onmessage = ({ data: { source, move } }) => {
       !error &&
       report.status !== "degenerate" &&
       result.svg;
-    const asy = result.transpiled?.asy?.replace(
-      'settings.outformat="pdf";',
-      (m) => m + "\n" + LDGEO,
-    );
+    const asy =
+      result.transpiled?.asy &&
+      inlineLdgeoContentIntoAsy(result.transpiled.asy, LDGEO, theme);
     self.postMessage({
       change,
       svg: supported || null,
@@ -50,9 +51,13 @@ self.onmessage = ({ data: { source, move } }) => {
       checks: report.passedCount,
       error: !supported
         ? (report.status === "degenerate"
-            ? "构造退化，请检查重合点、共线或交点。"
+            ? en
+              ? "Degenerate construction. Check coincident points and intersections. "
+              : "构造退化，请检查重合点、共线或交点。"
             : "") +
-          (error?.message || result.fallbackReason || "无法预览此构造。")
+          (error?.message ||
+            result.fallbackReason ||
+            (en ? "Unsupported construction." : "无法预览此构造。"))
         : null,
       line: error?.line,
       warnings: diagnostics.filter((d) => d.severity === "warning"),
