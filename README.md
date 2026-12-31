@@ -6,11 +6,11 @@
 
 ## 在线教程
 
-需要 Node 22+、Poppler 和 Python 3。运行 `npm ci` 和 `npm run build` 使用 VitePress 默认文档主题生成 dist/。GitHub Pages 的发布源选择 GitHub Actions，推送 main 会触发构建、浏览器检查和发布。部署后的网址以 Actions 的 github-pages 环境为准。
+需要 Node 22+、Git、Poppler 和 Python 3。构建时通过 Git 获取锁定版本的 Compiler 源码。运行 `npm ci` 和 `npm run build` 使用 VitePress 默认文档主题生成 dist/。GitHub Pages 的发布源选择 GitHub Actions，推送 main 会触发构建、浏览器检查和发布。部署后的网址以 Actions 的 github-pages 环境为准。
 
 七章教程从 book/README.md 和 book/docs 提取安装、V2 语法、断言、AI 工作流、主题、排版与排错内容。AI 实战题干和提问模板来自 TeX，示例直接读取 reflection.tsqx。首页搜索覆盖教程、例题和源码。
 
-页面从 TeX 的八个例题小节提取标题和正文，VitePress 通过 MathJax 在构建时排版公式，Shiki 负责 TSQX 代码高亮。源码、下载内容与高亮共用同一份 .tsqx。插图由随书 PDF 转 SVG，保留 classic 设定。修改构造后请同步复核归档插图。页面提供静态图和源码下载，编辑请使用本地工具。
+页面从 TeX 的八个例题小节提取标题和正文，VitePress 通过 MathJax 在构建时排版公式，Shiki 负责 TSQX 代码高亮。源码、下载内容与高亮共用同一份 .tsqx。插图由随书 PDF 转 SVG，保留 classic 设定。修改构造后请同步复核归档插图。通过例图下方的「在线编辑」打开[在线作图](https://yzdame.github.io/tsqx-guide/playground.html)。原图和 PDF 始终对应归档源码。
 
 ## 排印
 

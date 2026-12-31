@@ -15,6 +15,7 @@ defineProps({
       <img :src="withBase('/' + file + '.svg')" :alt="title" />
       <figcaption>
         手册静态图 ·
+        <a :href="withBase('/playground.html?example=' + file)">在线编辑</a> ·
         <a :href="withBase('/' + file + '.tsqx')" download
           >下载 {{ file }}.tsqx</a
         >

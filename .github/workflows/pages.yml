@@ -2,15 +2,16 @@ name: Publish TSQX Guide
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'YZDame/tsqx-guide' && github.ref == 'refs/heads/main'
+    if: github.repository == 'YZDame/tsqx-guide'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -21,7 +22,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils fonts-noto-cjk
-      - run: npm ci && npm run build
+      - run: npm ci && npm run build && node site/play/verify.mjs
       - run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
@@ -29,11 +30,14 @@ jobs:
           cp -r dist/. "$RUNNER_TEMP/pages/tsqx-guide/"
           python3 -m http.server 8398 --bind 127.0.0.1 --directory "$RUNNER_TEMP/pages" &
           trap 'kill "$!"' EXIT
+          python3 site/play/check.py http://127.0.0.1:8398/tsqx-guide/
           python3 site/check.py http://127.0.0.1:8398/tsqx-guide/
-      - uses: actions/upload-pages-artifact@v5.0.1
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -50,6 +54,6 @@ jobs:
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for file in index.html syntax.html lesson-4.html manual.pdf; do
+          for file in index.html playground.html preview.js syntax.html lesson-4.html manual.pdf; do
             curl -fsSL --retry 5 --retry-all-errors "${SITE%/}/$file" -o /dev/null
           done
