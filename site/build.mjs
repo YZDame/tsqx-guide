@@ -100,6 +100,7 @@ function example(file, title, src) {
     fence(src)
   );
 }
+mkdirSync("site/content/zh", { recursive: true });
 function chapter(id, text, body) {
   const md = body
     .replace(/^# .*\n/, "")
@@ -121,8 +122,15 @@ function chapter(id, text, body) {
       /^(\s*)\x60{3}text\n(?=[ \t]*[#~A-Z!])/gm,
       (_, space) => space + tick.repeat(3) + "tsqx\n",
     );
-  write("site/content/" + id + ".md", "# " + text + "\n\n" + md.trim() + "\n");
-  return { text, link: id === "index" ? "/" : "/" + id };
+  write(
+    "site/content/zh/" + id + ".md",
+    "# " +
+      text +
+      "\n\n" +
+      md.trim().replace(/\]\(\/([\w-]+\.html)/g, "](/zh/$1") +
+      "\n",
+  );
+  return { text, link: id === "index" ? "/zh/" : "/zh/" + id };
 }
 const ai =
   "## 从题干到源码\n\n" +
@@ -158,14 +166,14 @@ const gallery = lessons.map(({ title, file, src, paragraphs }, i) =>
   ),
 );
 const install = fence(
-  'git clone https://github.com/YZDame/tsqx-gen-skill.git "${CODEX_HOME:-$HOME/.codex}/skills/tsqx-gen-skill"',
+  "npx skills add YZDame/tsqx-gen-skill -a codex -g",
   "bash",
 );
 const home = chapter(
   "index",
-  "TSQX 几何作图手册",
+  "首页",
   intro[0].split("\n")[2] +
-    "\n\n[打开在线作图 →](playground.html)\n\n## 配套工具\n\n- [上游语言与 CLI](https://github.com/vEnhance/tsqx) · 查阅 V2 规范，安装命令行工具。\n- [VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · 在编辑器中实时预览和拖动几何点。\n- [AI 作图技能](https://github.com/YZDame/tsqx-gen-skill) · 让 Codex 从题干生成作图源码。\n\n在 macOS 或 Linux 终端安装技能，完成后新开一个 Codex 会话。\n\n" +
+    "\n\n[打开在线作图](playground.html)\n\n## 配套工具\n\n- [上游语言与 CLI](https://github.com/vEnhance/tsqx) · 查阅 V2 规范，安装命令行工具。\n- [VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · 在编辑器中实时预览和拖动几何点。\n- [AI 作图技能](https://github.com/YZDame/tsqx-gen-skill) · 让 Codex 从题干生成作图源码。\n\n安装好 Node.js 和 Git 后，在终端运行以下命令，为 Codex 全局安装 `tsqx-gen`。确认安装后，新开一个 Codex 会话。\n\n" +
     install +
     "\n\n## 从第一张图开始\n\n先读[安装与第一张图](start.html)，再查阅 [V2 语法](syntax.html)。已有基础的读者可以直接进入[经典例题](lesson-1.html)，或[下载完整 PDF](manual.pdf)。\n\n## 九点圆\n\n![九点圆](/fig4_ninepoint.svg)\n\n三边中点、三高垂足和三个欧拉中点位于同一个圆上。对照[九点圆例题](lesson-4.html)，查看各点的构造和共圆断言。",
 );
@@ -173,7 +181,7 @@ write(
   "site/.vitepress/nav.json",
   JSON.stringify([
     home,
-    { text: "在线作图", link: "/playground" },
+
     { text: "教程", items: guides },
     { text: "经典几何构型", items: gallery },
   ]),
@@ -189,14 +197,24 @@ write(
     ...lessons.map(({ file, title }, i) => ({ file, title, en: cases[i][0] })),
   ]),
 );
-mkdirSync("site/content/en", { recursive: true });
+mkdirSync(out + "en", { recursive: true });
+// Preserve links shared before English became the root locale.
+function redirect(id) {
+  const target = id === "index" ? "../" : "../" + id + ".html";
+  write(
+    out + "en/" + id + ".html",
+    `<!doctype html><html lang="en"><meta charset="utf-8"><title>TSQX Guide</title><script>location.replace("${target}"+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">Continue</a></html>`,
+  );
+}
+redirect("playground");
 function english(id, text, body) {
-  write("site/content/en/" + id + ".md", "# " + text + "\n\n" + body + "\n");
-  return { text, link: "/en/" + (id === "index" ? "" : id) };
+  redirect(id);
+  write("site/content/" + id + ".md", "# " + text + "\n\n" + body + "\n");
+  return { text, link: "/" + (id === "index" ? "" : id) };
 }
 for (const [dir, title] of [
-  ["", "在线作图"],
-  ["en/", "Playground"],
+  ["zh/", "在线作图"],
+  ["", "Playground"],
 ]) {
   write(
     "site/content/" + dir + "playground.md",
@@ -207,10 +225,10 @@ for (const [dir, title] of [
 }
 const enHome = english(
   "index",
-  "TSQX Geometry Guide",
+  "Home",
   `Describe geometric relationships in plain text. Preview your construction in the browser, then typeset a vector PDF with Asymptote.
 
-[Open Playground →](/en/playground.html)
+[Open Playground](/playground.html)
 
 ## Companion tools
 
@@ -218,25 +236,25 @@ const enHome = english(
 - [VS Code extension](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · Edit, preview and drag points in VS Code.
 - [AI drawing skill](https://github.com/YZDame/tsqx-gen-skill) · Turn a problem statement into TSQX with Codex.
 
-Install the skill in a macOS or Linux terminal, then start a new Codex session.
+With Node.js and Git installed, run this command to install **tsqx-gen** globally for Codex. Confirm the installation and start a new session.
 
 ${install}
 
 ## Your first diagram
 
-[Get started](/en/start.html), explore [V2 syntax](/en/syntax.html) or go straight to [worked examples](/en/lesson-1.html). The [original PDF](/manual.pdf) is in Chinese.
+[Get started](/start.html), explore [V2 syntax](/syntax.html) or go straight to [worked examples](/lesson-1.html). The [original PDF](/manual.pdf) is in Chinese.
 
 ## Nine-point circle
 
 ![Nine-point circle](/fig4_ninepoint.svg)
 
-[Explore the construction](/en/lesson-4.html) and test which points lie on the same circle.`,
+[Explore the construction](/lesson-4.html) and test which points lie on the same circle.`,
 );
 const sample = (file, title, src) =>
   example(file, title, src).replace("示例源码", "Source");
 const enGuides = tutorials.map(([title, body], i) =>
   english(
-    guides[i].link.slice(1),
+    basename(guides[i].link),
     title,
     body +
       (i === 3
@@ -264,8 +282,10 @@ write(
   "site/.vitepress/en-nav.json",
   JSON.stringify([
     enHome,
-    { text: "Playground", link: "/en/playground" },
+
     { text: "Tutorials", items: enGuides },
     { text: "Worked examples", items: enCases },
   ]),
 );
+
+cp("node_modules/lucide-static/LICENSE", out + "lucide-license.txt");

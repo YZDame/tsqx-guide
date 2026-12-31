@@ -68,6 +68,6 @@ jobs:
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for file in index.html en/index.html en/playground.html playground.html preview.js syntax.html lesson-4.html manual.pdf; do
+          for file in index.html zh/index.html zh/playground.html en/playground.html playground.html preview.js syntax.html lesson-4.html manual.pdf; do
             curl -fsSL --retry 5 --retry-all-errors "${SITE%/}/$file" -o /dev/null
           done

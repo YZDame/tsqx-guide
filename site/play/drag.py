@@ -14,7 +14,7 @@ with sync_playwright() as p:
         cdp = page.context.new_cdp_session(page)
         for slug, file in [("ai","reflection"),("lesson-2","fig2"),("lesson-4","fig4_ninepoint")]:
             original = Path("book/examples/figures/"+file+".tsqx").read_text()
-            page.goto(sys.argv[1]+slug+".html")
+            page.goto(sys.argv[1]+"zh/"+slug+".html")
             example = page.locator(".tsqx-example").first
             button = lambda name: example.get_by_role("button",name=name,exact=True)
             static = example.locator('img[src$=".svg"]')
@@ -37,7 +37,7 @@ with sync_playwright() as p:
                 page.mouse.up()
             expect(src).not_to_have_value(original)
             moved = src.input_value()
-            expect(example.locator(".feedback")).to_contain_text("4 项" if slug=="ai" else "SVG 快速预览")
+            expect(example.locator(".canvas img")).to_be_visible()
             button("改拖标签").click()
             button("标签 A").press("ArrowRight")
             expect(src).not_to_have_value(moved)

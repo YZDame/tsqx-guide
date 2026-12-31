@@ -33,8 +33,13 @@ export default defineConfig({
     ],
   },
   locales: {
-    root: { label: "简体中文", lang: "zh-CN" },
-    en: {
+    zh: {
+      label: "简体中文",
+      lang: "zh-CN",
+      title: "TSQX 作图手册",
+      description: "中文几何作图教程与竞赛例题",
+    },
+    root: {
       label: "English",
       lang: "en",
       title: "TSQX Guide",
@@ -49,8 +54,8 @@ export default defineConfig({
         lightModeSwitchTitle: "Light mode",
         darkModeSwitchTitle: "Dark mode",
         nav: [
-          { text: "Guide", link: "/en/" },
-          { text: "Playground", link: "/en/playground" },
+          { text: "Chapters", items: english },
+          { text: "Playground", link: "/playground" },
           {
             text: "PDF (中文)",
             link: "/tsqx-guide/manual.pdf",
@@ -77,7 +82,8 @@ export default defineConfig({
     lightModeSwitchTitle: "浅色模式",
     darkModeSwitchTitle: "深色模式",
     nav: [
-      { text: "在线作图", link: "/playground" },
+      { text: "章节", items: sidebar },
+      { text: "在线作图", link: "/zh/playground" },
       { text: "手册 PDF", link: "/tsqx-guide/manual.pdf", target: "_blank" },
       {
         text: "配套工具",
@@ -98,17 +104,17 @@ export default defineConfig({
       provider: "local",
       options: {
         locales: {
-          en: {
+          zh: {
             translations: {
-              button: { buttonText: "Search", buttonAriaLabel: "Search" },
+              button: { buttonText: "搜索全书", buttonAriaLabel: "搜索全书" },
               modal: {
-                displayDetails: "Display details",
-                resetButtonTitle: "Reset",
-                noResultsText: "No results",
+                displayDetails: "显示详情",
+                resetButtonTitle: "清空",
+                noResultsText: "没有匹配的内容",
                 footer: {
-                  selectText: "select",
-                  navigateText: "navigate",
-                  closeText: "close",
+                  selectText: "选择",
+                  navigateText: "切换",
+                  closeText: "关闭",
                 },
               },
             },
@@ -129,15 +135,15 @@ export default defineConfig({
           },
         },
         translations: {
-          button: { buttonText: "搜索全书", buttonAriaLabel: "搜索全书" },
+          button: { buttonText: "Search", buttonAriaLabel: "Search" },
           modal: {
-            displayDetails: "显示详情",
-            resetButtonTitle: "清空",
-            noResultsText: "没有匹配的内容",
+            displayDetails: "Display details",
+            resetButtonTitle: "Reset",
+            noResultsText: "No results",
             footer: {
-              selectText: "选择",
-              navigateText: "切换",
-              closeText: "关闭",
+              selectText: "select",
+              navigateText: "navigate",
+              closeText: "close",
             },
           },
         },

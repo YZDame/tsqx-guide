@@ -14,7 +14,7 @@ with sync_playwright() as p:
     errors = []
     page.on('pageerror', lambda e: errors.append(e))
     page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.goto(base)
+    page.goto(base+'zh/')
     page.locator('.VPNavBarSearch button').first.click()
     for term, target in [('九点圆','lesson-4'), ('第二交点','ai'), ('check_perp','lesson-1'), ('断言','checks')]:
         page.locator('.search-input').fill(term)
@@ -25,11 +25,13 @@ with sync_playwright() as p:
     page.locator('.VPNavBarAppearance button').first.click()
     page.locator('html:not(.dark)').wait_for()
     pages = page.locator('.VPSidebar a').evaluate_all('a=>[...new Set(a.map(l=>l.href))]')
-    assert len(pages)==17,pages
-    page.goto(base+'en/')
+    assert len(pages)==16,pages
+    page.goto(base)
     english=page.locator('.VPSidebar a').evaluate_all('a=>[...new Set(a.map(l=>l.href))]')
-    assert len(english)==17 and all(u.startswith(base+'en/') for u in english),english
+    assert len(english)==16 and all(u.startswith(base) and not u.startswith(base+'zh/') for u in english),english
     pages.extend(english)
+    assert not any("playground" in u for u in pages)
+    pages.extend([base+'playground.html',base+'zh/playground.html'])
     targets=set()
     for width in [1440,390,320]:
         page.set_viewport_size(dict(width=width,height=1000))
