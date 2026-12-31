@@ -1,3 +1,4 @@
+import { tutorials, cases } from "./english.mjs";
 import {
   readFileSync as read,
   writeFileSync as write,
@@ -156,11 +157,17 @@ const gallery = lessons.map(({ title, file, src, paragraphs }, i) =>
     paragraphs.join("\n\n") + "\n\n" + example(file, title, src),
   ),
 );
+const install = fence(
+  'git clone https://github.com/YZDame/tsqx-gen-skill.git "${CODEX_HOME:-$HOME/.codex}/skills/tsqx-gen-skill"',
+  "bash",
+);
 const home = chapter(
   "index",
   "TSQX 几何作图手册",
   intro[0].split("\n")[2] +
-    "\n\n## 从第一张图开始\n\n先读[安装与第一张图](start.html)，再查阅 [V2 语法](syntax.html)。已有基础的读者可以直接进入[经典例题](lesson-1.html)，或[下载完整 PDF](manual.pdf)。\n\n## 九点圆\n\n![九点圆](/fig4_ninepoint.svg)\n\n三边中点、三高垂足和三个欧拉中点位于同一个圆上。对照[九点圆例题](lesson-4.html)，查看各点的构造和共圆断言。\n\n## 配套工具\n\n- [上游语言与 CLI](https://github.com/vEnhance/tsqx)\n- [VS Code 扩展](https://github.com/YZDame/tsqx-compiler)\n- [AI 作图技能](https://github.com/YZDame/tsqx-gen-skill)",
+    "\n\n[打开在线作图 →](playground.html)\n\n## 配套工具\n\n- [上游语言与 CLI](https://github.com/vEnhance/tsqx) · 查阅 V2 规范，安装命令行工具。\n- [VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · 在编辑器中实时预览和拖动几何点。\n- [AI 作图技能](https://github.com/YZDame/tsqx-gen-skill) · 让 Codex 从题干生成作图源码。\n\n在 macOS 或 Linux 终端安装技能，完成后新开一个 Codex 会话。\n\n" +
+    install +
+    "\n\n## 从第一张图开始\n\n先读[安装与第一张图](start.html)，再查阅 [V2 语法](syntax.html)。已有基础的读者可以直接进入[经典例题](lesson-1.html)，或[下载完整 PDF](manual.pdf)。\n\n## 九点圆\n\n![九点圆](/fig4_ninepoint.svg)\n\n三边中点、三高垂足和三个欧拉中点位于同一个圆上。对照[九点圆例题](lesson-4.html)，查看各点的构造和共圆断言。",
 );
 write(
   "site/.vitepress/nav.json",
@@ -174,12 +181,91 @@ write(
 write(
   "site/.vitepress/examples.json",
   JSON.stringify([
-    { file: "reflection", title: "对称点与第二交点" },
-    ...lessons.map(({ file, title }) => ({ file, title })),
+    {
+      file: "reflection",
+      en: "Reflections and intersections",
+      title: "对称点与第二交点",
+    },
+    ...lessons.map(({ file, title }, i) => ({ file, title, en: cases[i][0] })),
   ]),
 );
-chapter(
-  "playground",
-  "在线作图",
-  "<Playground />\n\n## 预览与排印\n\n拖动蓝圈或用方向键移动，按住 Shift 可加大步长。自由点带动相关构造，切换到标签模式可调整标注。编辑后在浏览器内计算，源码不会上传。例 1–7 支持 SVG 快速预览，例 8 使用自定义 Asymptote 函数，请查看归档原图。反射题采用等距与对称关系检查，允许移动 A。隐藏向量 V 与 C 同坐标、交点 X 与垂足 D 重合是预期现象。\n\n预览采用 Okabe–Ito，点名使用简化数学标签。下载的 .asy 已内联 ldgeo，请审查源码后在本地用 Asymptote 和 TeX 排印。本站不运行任意 Asymptote 代码。原图与 PDF 始终对应归档示例。\n\n[共享核心许可](compiler-license.txt)",
+mkdirSync("site/content/en", { recursive: true });
+function english(id, text, body) {
+  write("site/content/en/" + id + ".md", "# " + text + "\n\n" + body + "\n");
+  return { text, link: "/en/" + (id === "index" ? "" : id) };
+}
+for (const [dir, title] of [
+  ["", "在线作图"],
+  ["en/", "Playground"],
+]) {
+  write(
+    "site/content/" + dir + "playground.md",
+    "---\nlayout: page\ntitle: " +
+      title +
+      "\nsidebar: false\n---\n\n<main>\n<Playground />\n</main>\n",
+  );
+}
+const enHome = english(
+  "index",
+  "TSQX Geometry Guide",
+  `Describe geometric relationships in plain text. Preview your construction in the browser, then typeset a vector PDF with Asymptote.
+
+[Open Playground →](/en/playground.html)
+
+## Companion tools
+
+- [TSQX language and CLI](https://github.com/vEnhance/tsqx) · Read the V2 specification and install the compiler.
+- [VS Code extension](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · Edit, preview and drag points in VS Code.
+- [AI drawing skill](https://github.com/YZDame/tsqx-gen-skill) · Turn a problem statement into TSQX with Codex.
+
+Install the skill in a macOS or Linux terminal, then start a new Codex session.
+
+${install}
+
+## Your first diagram
+
+[Get started](/en/start.html), explore [V2 syntax](/en/syntax.html) or go straight to [worked examples](/en/lesson-1.html). The [original PDF](/manual.pdf) is in Chinese.
+
+## Nine-point circle
+
+![Nine-point circle](/fig4_ninepoint.svg)
+
+[Explore the construction](/en/lesson-4.html) and test which points lie on the same circle.`,
+);
+const sample = (file, title, src) =>
+  example(file, title, src).replace("示例源码", "Source");
+const enGuides = tutorials.map(([title, body], i) =>
+  english(
+    guides[i].link.slice(1),
+    title,
+    body +
+      (i === 3
+        ? "\n\n" +
+          sample(
+            "reflection",
+            title,
+            source("examples/figures/reflection.tsqx"),
+          )
+        : ""),
+  ),
+);
+const enCases = cases.map(([title, intro, steps], i) =>
+  english(
+    "lesson-" + (i + 1),
+    title,
+    intro +
+      "\n\n## Construction\n\n" +
+      steps +
+      "\n\n" +
+      sample(lessons[i].file, title, lessons[i].src),
+  ),
+);
+write(
+  "site/.vitepress/en-nav.json",
+  JSON.stringify([
+    enHome,
+    { text: "Playground", link: "/en/playground" },
+    { text: "Tutorials", items: enGuides },
+    { text: "Worked examples", items: enCases },
+  ]),
 );

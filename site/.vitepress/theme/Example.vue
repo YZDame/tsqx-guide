@@ -1,7 +1,8 @@
 <script setup>
 import { ref } from "vue";
 const open = ref(false);
-import { withBase } from "vitepress";
+import { withBase, useData } from "vitepress";
+const { lang } = useData();
 defineProps({
   file: { type: String, required: true },
   title: { type: String, required: true },
@@ -21,12 +22,33 @@ defineProps({
           :aria-expanded="open"
           @click="open = !open"
         >
-          {{ open ? "返回原图" : "运行示例" }}
+          {{
+            lang === "en"
+              ? open
+                ? "Show original"
+                : "Run example"
+              : open
+                ? "返回原图"
+                : "运行示例"
+          }}
         </button>
-        <span v-else>自定义 Asymptote 函数仅支持静态图</span> ·
-        <a :href="withBase('/playground.html?example=' + file)">在线编辑</a> ·
+        <span v-else>{{
+          lang === "en"
+            ? "Custom Asymptote functions require local rendering"
+            : "自定义 Asymptote 函数仅支持静态图"
+        }}</span>
+        ·
+        <a
+          :href="
+            withBase(
+              (lang === 'en' ? '/en' : '') + '/playground.html?example=' + file,
+            )
+          "
+          >{{ lang === "en" ? "Open Playground" : "在线编辑" }}</a
+        >
+        ·
         <a :href="withBase('/' + file + '.tsqx')" download
-          >下载 {{ file }}.tsqx</a
+          >{{ lang === "en" ? "Download" : "下载" }} {{ file }}.tsqx</a
         >
       </figcaption>
     </slot>

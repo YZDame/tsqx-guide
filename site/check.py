@@ -26,6 +26,10 @@ with sync_playwright() as p:
     page.locator('html:not(.dark)').wait_for()
     pages = page.locator('.VPSidebar a').evaluate_all('a=>[...new Set(a.map(l=>l.href))]')
     assert len(pages)==17,pages
+    page.goto(base+'en/')
+    english=page.locator('.VPSidebar a').evaluate_all('a=>[...new Set(a.map(l=>l.href))]')
+    assert len(english)==17 and all(u.startswith(base+'en/') for u in english),english
+    pages.extend(english)
     targets=set()
     for width in [1440,390,320]:
         page.set_viewport_size(dict(width=width,height=1000))
@@ -62,4 +66,4 @@ with sync_playwright() as p:
         assert target.startswith(base) and page.request.head(target).ok,target
     assert page.request.get(base+'manual.pdf').body()==Path('book/examples/tsqx_example.pdf').read_bytes()
     assert not errors,errors
-    print('17 pages, 3 viewport widths,',len(targets),'local targets passed')
+    print('34 pages, 3 viewport widths,',len(targets),'local targets passed')

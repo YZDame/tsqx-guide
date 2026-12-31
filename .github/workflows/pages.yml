@@ -32,6 +32,7 @@ jobs:
           trap 'kill "$!"' EXIT
           python3 site/play/check.py http://127.0.0.1:8398/tsqx-guide/
           python3 site/play/drag.py http://127.0.0.1:8398/tsqx-guide/
+          python3 site/play/studio.py http://127.0.0.1:8398/tsqx-guide/
           python3 site/check.py http://127.0.0.1:8398/tsqx-guide/
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5.0.1
@@ -67,6 +68,6 @@ jobs:
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for file in index.html playground.html preview.js syntax.html lesson-4.html manual.pdf; do
+          for file in index.html en/index.html en/playground.html playground.html preview.js syntax.html lesson-4.html manual.pdf; do
             curl -fsSL --retry 5 --retry-all-errors "${SITE%/}/$file" -o /dev/null
           done
