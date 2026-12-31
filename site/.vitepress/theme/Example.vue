@@ -41,7 +41,7 @@ defineProps({
         <a
           :href="
             withBase(
-              (lang === 'en' ? '/en' : '') + '/playground.html?example=' + file,
+              (lang === 'en' ? '' : '/zh') + '/playground.html?example=' + file,
             )
           "
           >{{ lang === "en" ? "Open Playground" : "在线编辑" }}</a

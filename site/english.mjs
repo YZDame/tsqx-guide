@@ -3,7 +3,7 @@ export const tutorials = [
     "Getting started",
     `## Start in the browser
 
-Open the [Playground](/en/playground.html), choose a construction and move a blue handle. Edit the source to see the geometry update. Reset restores the exact archived file. Download your edits before leaving.
+Open the [Playground](/playground.html), choose a construction and move a blue handle. Edit the source to see the geometry update. Reset restores the exact archived file. Download your edits before leaving.
 
 ## Work locally
 
@@ -33,7 +33,7 @@ tsqx -p triangle.tsqx > triangle.asy
 asy -f pdf triangle.asy
 ~~~
 
-The examples with semantic pens need [ldgeo and a theme](/en/themes.html). For those examples, download the self-contained .asy file from the Playground.`,
+The examples with semantic pens need [ldgeo and a theme](/themes.html). For those examples, download the self-contained .asy file from the Playground.`,
   ],
   [
     "V2 syntax and constructions",
@@ -59,7 +59,7 @@ The foot $D$ lies on the line through $B,C$, possibly outside the segment. Movin
 
 ## Paths and intersections
 
-Join vertices with **--** and close a polygon with **--cycle**. A slash introduces a pen. Use **extension A B C D** for the intersection of two lines. For a known point on a circle, see [the second intersection](/en/lesson-6.html). Consult the [V2 specification](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/SPEC.md) for the full grammar.`,
+Join vertices with **--** and close a polygon with **--cycle**. A slash introduces a pen. Use **extension A B C D** for the intersection of two lines. For a known point on a circle, see [the second intersection](/lesson-6.html). Consult the [V2 specification](https://github.com/vEnhance/tsqx/blob/v2.0.0/docs/SPEC.md) for the full grammar.`,
   ],
   [
     "Native code and checks",
@@ -74,7 +74,7 @@ A leading exclamation mark passes a statement to Asymptote. End the statement wi
 !check_collinear(O, G, H, "Euler line");
 ~~~
 
-These lines assume the points from [the Euler line example](/en/lesson-2.html) and the ldgeo library. Use **check_cyclic** for concyclicity and **check_equal_dist** for length comparisons. A numerical check applies to this configuration. A proof must cover all admissible positions.`,
+These lines assume the points from [the Euler line example](/lesson-2.html) and the ldgeo library. Use **check_cyclic** for concyclicity and **check_equal_dist** for length comparisons. A numerical check applies to this configuration. A proof must cover all admissible positions.`,
   ],
   [
     "Drawing with AI",
@@ -98,7 +98,7 @@ Use **given** for the original figure, **aux** for construction lines, **key** f
 
 ## Change the palette
 
-Switch themes in the preview of the [nine-point circle](/en/lesson-4.html). Explicit colors such as blue are independent of semantic pens. The canvas background applies to SVG and PNG. Publication output uses the selected pens on paper.
+Switch themes in the preview of the [nine-point circle](/lesson-4.html). Explicit colors such as blue are independent of semantic pens. The canvas background applies to SVG and PNG. Publication output uses the selected pens on paper.
 
 ## Local workflow
 
@@ -136,7 +136,7 @@ The PNG check requires Poppler. Run **sh book/examples/build.sh** in the reposit
     "Troubleshooting",
     `## No preview
 
-Choose a diagnostic line to locate the error. Check the spelling and order of point definitions. If two points coincide or a triangle becomes collinear, move a free point back or reset. Some constructions, including [custom bisection](/en/lesson-8.html), require Asymptote.
+Choose a diagnostic line to locate the error. Check the spelling and order of point definitions. If two points coincide or a triangle becomes collinear, move a free point back or reset. Some constructions, including [custom bisection](/lesson-8.html), require Asymptote.
 
 ## Missing pens or PDF
 

@@ -1,7 +1,7 @@
-// Lift dark ink against slate without inverting the semantic hues.
+// Lift dark ink against the VitePress dark background without inverting the semantic hues.
 export function canvasSvg(svg, dark) {
   if (!svg) return "";
-  const bg = dark ? "#141e30" : "#ffffff";
+  const bg = dark ? "#1b1b1f" : "#ffffff";
   const ink = dark
     ? svg.replace(/(fill|stroke)="#([\da-f]{6})"/gi, (_, attr, hex) => {
         const rgb = hex.match(/../g).map((h) => parseInt(h, 16));

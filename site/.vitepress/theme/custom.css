@@ -1,8 +1,11 @@
 :root {
+  --vp-sidebar-bg-color: var(--vp-c-bg);
   --vp-c-brand-1: #006595;
   --vp-c-brand-2: #0072b2;
   --vp-c-brand-3: #006595;
-  --vp-font-family-base: Inter, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --vp-font-family-base:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC",
+    "Noto Sans CJK SC", sans-serif;
 }
 .dark {
   --vp-c-brand-1: #75caf4;
@@ -10,7 +13,14 @@
 }
 .vp-doc h1,
 .vp-doc h2 {
-  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+  font-family:
+    "Linux Libertine", Georgia, "Times New Roman", "Songti SC",
+    "Noto Serif CJK SC", "SimSun", serif;
+  font-weight: 400;
+  line-height: 1.35;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 0 0 0.18em;
   letter-spacing: 0;
 }
 .vp-doc img[src$=".svg"] {
@@ -21,7 +31,7 @@
   width: 100%;
   object-fit: contain;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: 3px;
 }
 .tsqx-example {
   margin: 24px 0;
@@ -43,7 +53,7 @@
   padding: 7px 18px;
   background: var(--vp-c-brand-3);
   color: white;
-  border-radius: 8px;
+  border-radius: 3px;
   text-decoration: none;
   font-size: 15px;
 }
@@ -52,4 +62,131 @@
 }
 .VPSidebarItem.level-0 + .VPSidebarItem.level-0 {
   margin-top: 4px;
+}
+
+.vp-doc {
+  --rule: #a2a9b1;
+  color: #202122;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.dark .vp-doc {
+  --rule: #626970;
+  color: #eaecf0;
+}
+.vp-doc h1 {
+  font-size: clamp(1.8rem, 3vw, 2.1rem);
+  margin-bottom: 0.6em;
+}
+.vp-doc h2 {
+  font-size: 1.55rem;
+  margin: 1.25em 0 0.5em;
+}
+.vp-doc h3 {
+  font-size: 1.13rem;
+  margin: 1.25em 0 0.4em;
+  letter-spacing: 0;
+}
+.vp-doc p,
+.vp-doc ul,
+.vp-doc ol {
+  margin: 0.65em 0;
+}
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.68;
+}
+:lang(zh-CN) .vp-doc p,
+:lang(zh-CN) .vp-doc li {
+  line-height: 1.8;
+}
+.vp-doc a:not(.header-anchor) {
+  font-weight: 400;
+  text-decoration: none;
+}
+.vp-doc a:not(.header-anchor):hover,
+.vp-doc a:not(.header-anchor):focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.vp-doc th,
+.vp-doc td {
+  padding: 0.45em 0.7em;
+  font-size: 0.93em;
+}
+.vp-doc th {
+  background: var(--vp-c-default-soft);
+}
+.vp-doc div[class*="language-"] {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 3px;
+}
+.VPSidebarItem .text,
+.VPDocAsideOutline .outline-link {
+  line-height: 1.5;
+}
+.VPDocAsideOutline .outline-link {
+  padding-block: 5px;
+}
+.VPSidebarItem.level-0 .text {
+  letter-spacing: 0;
+}
+@media (min-width: 960px) {
+  .VPSidebar {
+    background: var(--vp-c-bg) !important;
+    border-right: 1px solid var(--vp-c-divider);
+  }
+  .VPNavBar.has-sidebar .title .VPNavBarTitle {
+    background: var(--vp-c-bg);
+  }
+}
+
+.ico,
+.vp-doc h1 + p + p > a[href$="/playground.html"]::after {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--glyph) center/contain no-repeat;
+}
+.vp-doc h1 + p + p > a[href$="/playground.html"]::after {
+  content: "";
+  align-self: center;
+  margin-left: 8px;
+  --glyph: url("lucide-static/icons/arrow-right.svg");
+}
+.vpi-social-github.vpi-social-github {
+  --icon: url("lucide-static/icons/github.svg");
+}
+.VPNavBarMenuGroup .VPMenu {
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+}
+.ico.move {
+  --glyph: url("lucide-static/icons/move.svg");
+}
+.ico.check {
+  --glyph: url("lucide-static/icons/check.svg");
+}
+.ico.palette {
+  --glyph: url("lucide-static/icons/palette.svg");
+}
+.ico.files {
+  --glyph: url("lucide-static/icons/files.svg");
+}
+.ico.eye {
+  --glyph: url("lucide-static/icons/eye.svg");
+}
+.ico.code-xml {
+  --glyph: url("lucide-static/icons/code-xml.svg");
+}
+.ico.download {
+  --glyph: url("lucide-static/icons/download.svg");
+}
+.ico.copy {
+  --glyph: url("lucide-static/icons/copy.svg");
+}
+.ico.rotate-ccw {
+  --glyph: url("lucide-static/icons/rotate-ccw.svg");
 }

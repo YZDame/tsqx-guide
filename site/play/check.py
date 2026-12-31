@@ -13,17 +13,23 @@ with sync_playwright() as p:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.set_default_timeout(15000)
-        page.goto(base+'ai.html')
+        page.goto(base+'zh/ai.html')
         page.get_by_text('在线编辑',exact=True).first.click()
         src=page.locator('textarea').first
         expect(src).to_have_value(original)
         status=page.locator('.feedback')
-        expect(status).to_contain_text('4 项')
-        page.locator('.play summary').last.click()
+        expect(page.locator('.canvas img')).to_be_visible()
+        expect(status).to_have_count(0)
         src.fill(original.replace('(3, 3)','(1, 2)'))
-        for name,pt in [('D','1, 0'),('P','1, -2'),('Q','3, -2')]:
-            expect(page.locator('.play')).to_contain_text(f'{name} = ({pt})')
-        expect(status).to_contain_text('4 项')
+        page.wait_for_function("""()=>{
+          const img=document.querySelector('.canvas img')
+          if(!img)return false
+          const svg=new DOMParser().parseFromString(decodeURIComponent(img.src.split(',')[1]),'image/svg+xml')
+          return [['D',1,0],['P',1,-2],['Q',3,-2]].every(([name,x,y])=>{
+            const d=svg.querySelector('[data-tsqx-kind="dot"][data-tsqx-point-name="'+name+'"]')?.dataset
+            return d && +d.tsqxWorldX===x && +d.tsqxWorldY===y
+          })
+        }""")
         page.get_by_role('button',name='复制',exact=True).click()
         assert page.evaluate('navigator.clipboard.readText()')==src.input_value()
         for ext in ('tsqx','asy'):
@@ -35,10 +41,11 @@ with sync_playwright() as p:
         expect(status).to_contain_text('退化')
         page.get_by_role('button',name='重置').click()
         expect(src).to_have_value(original)
-        expect(status).to_contain_text('4 项')
+        expect(page.locator('.canvas img')).to_be_visible()
         for i in range(1,9):
-            page.locator('.play header select').select_option(index=i)
-            expect(status).to_contain_text('请查看原图' if i==8 else 'SVG 快速预览')
+            page.locator('.play header .trigger').click()
+            page.get_by_role('option').nth(i).click()
+            if i==8: expect(status).to_contain_text('请查看原图')
             if i<8:
                 page.wait_for_function('document.querySelector(".canvas img")?.naturalWidth > 0')
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

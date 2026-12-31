@@ -90,6 +90,7 @@ function key(e, h) {
   <div class="diagram">
     <div class="mode">
       <button :aria-pressed="labels" @click="labels = !labels">
+        <i aria-hidden="true" class="ico move" />
         {{
           en
             ? labels
@@ -167,6 +168,9 @@ function key(e, h) {
   font-size: 13px;
 }
 .mode button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 6px;
   color: var(--vp-c-brand-1);
   border: 1px solid var(--vp-c-divider);

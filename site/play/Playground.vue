@@ -1,6 +1,7 @@
 <script setup>
 import { highlight } from "./highlight.js";
 import { watch, nextTick } from "vue";
+import Picker from "./Picker.vue";
 import Diagram from "./Diagram.vue";
 import { ref, onMounted, onUnmounted, computed } from "vue";
 import { canvasSvg, png } from "./canvas.js";
@@ -15,6 +16,17 @@ const theme = ref("okabe-ito"),
   dark = ref(false),
   gutter = ref();
 const selected = ref(props.file || "fig4_ninepoint");
+const choices = computed(() =>
+  examples.map((x) => ({ value: x.file, text: en.value ? x.en : x.title })),
+);
+const palettes = Object.entries({
+  "okabe-ito": "Okabe–Ito",
+  latte: "Latte",
+  "tol-muted": "Tol Muted",
+  matlab: "MATLAB",
+  flexoki: "Flexoki",
+  print: "Print",
+}).map(([value, text]) => ({ value, text }));
 const art = computed(() => canvasSvg(result.value?.svg, dark.value));
 async function exportPng() {
   try {
@@ -218,24 +230,26 @@ onUnmounted(() => {
   <div class="play" :class="{ studio: !file, embedded: file, night: dark }">
     <header v-if="!file" class="bar">
       <h1>{{ t("在线作图", "Playground") }}</h1>
-      <select
+      <Picker
+        icon="files"
         v-model="selected"
-        :aria-label="t('选择例题', 'Example')"
+        :label="t('选择例题', 'Example')"
+        :items="choices"
         @change="load"
-      >
-        <option v-for="x in examples" :key="x.file" :value="x.file">
-          {{ en ? x.en : x.title }}
-        </option>
-      </select>
+      />
     </header>
     <div class="panels">
       <section class="panel code">
         <div class="bar">
-          <strong><span class="symbol">&lt;/&gt;</span> TSQX</strong>
+          <strong><i aria-hidden="true" class="ico code-xml" /> TSQX</strong>
           <button :disabled="!archive" @click="reset">
-            {{ t("重置", "Reset") }}
+            <i aria-hidden="true" class="ico rotate-ccw" />{{
+              t("重置", "Reset")
+            }}
           </button>
-          <button @click="copy">{{ t("复制", "Copy") }}</button>
+          <button @click="copy">
+            <i aria-hidden="true" class="ico copy" />{{ t("复制", "Copy") }}
+          </button>
         </div>
         <div class="input">
           <div ref="gutter" aria-hidden="true">
@@ -273,35 +287,33 @@ onUnmounted(() => {
         </div>
         <div class="bar files">
           <button :disabled="!source" @click="download('tsqx', source)">
-            {{ t("下载", "Download") }} .tsqx
+            <i aria-hidden="true" class="ico download" />{{
+              t("下载", "Download")
+            }}
+            .tsqx
           </button>
           <button :disabled="!result?.asy" @click="download('asy', result.asy)">
-            {{ t("下载", "Download") }} .asy
+            <i aria-hidden="true" class="ico download" />{{
+              t("下载", "Download")
+            }}
+            .asy
           </button>
         </div>
       </section>
       <section class="panel preview">
         <div class="bar">
-          <strong>{{ t("预览", "Preview") }}</strong>
-          <select
-            v-model="theme"
-            :aria-label="t('配色主题', 'Palette')"
-            @change="preview"
+          <strong
+            ><i aria-hidden="true" class="ico eye" />{{
+              t("预览", "Preview")
+            }}</strong
           >
-            <option
-              v-for="(label, id) in {
-                'okabe-ito': 'Okabe–Ito',
-                latte: 'Latte',
-                'tol-muted': 'Tol Muted',
-                matlab: 'MATLAB',
-                flexoki: 'Flexoki',
-                print: 'Print',
-              }"
-              :value="id"
-            >
-              {{ label }}
-            </option>
-          </select>
+          <Picker
+            icon="palette"
+            v-model="theme"
+            :label="t('配色主题', 'Palette')"
+            :items="palettes"
+            @change="preview"
+          />
           <button
             class="light"
             :aria-pressed="dark"
@@ -309,7 +321,7 @@ onUnmounted(() => {
             :title="t('切换画布明暗', 'Toggle canvas background')"
             @click="dark = !dark"
           >
-            {{ dark ? "☾" : "☀" }}
+            <i aria-hidden="true" :class="dark ? 'vpi-moon' : 'vpi-sun'" />
             {{ dark ? t("深色", "Dark") : t("浅色", "Light") }}
           </button>
         </div>
@@ -323,14 +335,16 @@ onUnmounted(() => {
         </div>
         <div class="bar files">
           <span>{{ t("导出", "Export") }}</span>
-          <button :disabled="!art" @click="download('svg', art)">↓ SVG</button>
+          <button :disabled="!art" @click="download('svg', art)">
+            <i aria-hidden="true" class="ico download" />SVG
+          </button>
           <button class="primary" :disabled="!art" @click="exportPng">
-            ↓ PNG
+            <i aria-hidden="true" class="ico download" />PNG
           </button>
         </div>
       </section>
     </div>
-    <div class="feedback" role="status">
+    <div v-if="message || result?.error" class="feedback" role="status">
       {{ message }}
       <template v-if="result?.error"
         ><button v-if="result.line" @click="locate(result.line)">
@@ -343,10 +357,6 @@ onUnmounted(() => {
             "View the original or compile with Asymptote locally.",
           )
         }}</template
-      >
-      <template v-else-if="art"
-        ><span class="dot"></span>{{ t("SVG 快速预览", "SVG preview") }} ·
-        {{ result.checks }} {{ t("项数值检查通过", "checks passed") }}</template
       >
       <button v-if="!archive" @click="load">{{ t("重试", "Retry") }}</button>
     </div>
@@ -380,12 +390,6 @@ onUnmounted(() => {
         >{{ w.message }}
       </div>
     </details>
-    <details v-if="art">
-      <summary>{{ t("查看点坐标", "Point coordinates") }}</summary>
-      <span v-for="(p, k) in result.points" :key="k"
-        >{{ k }} = ({{ +p.x.toFixed(4) }}, {{ +p.y.toFixed(4) }})　</span
-      >
-    </details>
   </div>
 </template>
 <style scoped>
@@ -404,7 +408,7 @@ onUnmounted(() => {
   padding: 0 clamp(12px, 3vw, 56px) 26px;
 }
 .night {
-  --paper: #141e30;
+  --paper: #1b1b1f;
   --ring: #72caff;
 }
 .bar,
@@ -446,13 +450,8 @@ strong {
   margin-right: auto;
   font-weight: 600;
 }
-.symbol {
-  font: 600 15px var(--vp-font-family-mono);
-  color: var(--vp-c-brand-1);
-  margin-right: 6px;
-}
-button,
-select {
+
+button {
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg);
   color: var(--vp-c-text-1);
@@ -463,12 +462,8 @@ select {
   min-height: 34px;
   cursor: pointer;
 }
-select {
-  appearance: auto;
-  padding-right: 6px;
-}
-button:hover,
-select:hover {
+
+button:hover {
   border-color: var(--vp-c-brand-1);
 }
 .primary {
@@ -571,13 +566,9 @@ textarea {
   overflow-wrap: anywhere;
   color: var(--vp-c-text-2);
 }
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #15976c;
-}
+
 footer {
+  margin-top: 14px;
   gap: 16px;
   margin-bottom: 8px;
 }
@@ -629,9 +620,35 @@ summary {
     gap: 5px;
     min-height: 46px;
   }
-  button,
-  select {
+  button {
     padding: 5px 7px;
+  }
+}
+.preview {
+  overflow: visible;
+}
+.preview .bar:first-child {
+  border-radius: 13px 13px 0 0;
+}
+.preview .files {
+  border-radius: 0 0 13px 13px;
+}
+.bar button,
+.bar strong {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.bar strong i {
+  color: var(--vp-c-brand-1);
+}
+@media (max-width: 480px) {
+  .panel .bar {
+    padding-inline: 6px;
+  }
+  .bar button,
+  .bar strong {
+    gap: 4px;
   }
 }
 </style>
