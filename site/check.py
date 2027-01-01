@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 from shutil import which
+from subprocess import check_output
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
@@ -64,6 +66,35 @@ with sync_playwright() as p:
                 page.evaluate('scrollTo(0,0)')
                 page.wait_for_timeout(350)
                 page.screenshot(path=f'/tmp/docs-{name}{width}.png')
+    for locale, manual in [("", "manual-en.pdf"), ("zh/", "manual.pdf")]:
+        page.goto(base+locale)
+        assert page.locator(f'.VPNavBarMenu a[href="{urlsplit(base+manual).path}"]').count() == 1
+        for filename in ['manual.pdf', 'manual-en.pdf']:
+            href = urlsplit(base+filename).path
+            assert page.locator(f'main a[href="{href}"]').count() >= 1
+        page.goto(base+locale+'playground.html')
+        href = urlsplit(base+manual).path
+        assert page.locator(f'main footer a[href="{href}"]').count() == 1
+        favicon = page.locator('link[rel=icon]').get_attribute('href')
+        assert favicon == urlsplit(base+'icon.png').path, favicon
+        for selector in ['meta[property="og:image"]', 'meta[name="twitter:image"]']:
+            share_url = page.locator(selector).get_attribute('content')
+            assert share_url == 'https://yzdame.github.io/tsqx-guide/icon.png', share_url
+    assert page.request.get(base+'icon.png').body() == Path('site/icon.png').read_bytes()
+    with TemporaryDirectory() as stage:
+        result = page.request.get(base+'manual-en.pdf')
+        assert result.ok and result.headers['content-type'].startswith('application/pdf')
+        pdf = Path(stage, 'manual-en.pdf')
+        pdf.write_bytes(result.body())
+        text = check_output(['pdftotext', str(pdf), '-'], text=True)
+        for section in ['TSQX Book', 'Getting started', 'V2 syntax and constructions',
+                        'Native code and checks', 'Drawing with AI', 'Themes and semantic pens',
+                        'Export and LaTeX', 'Troubleshooting', 'Incenter and contact points',
+                        'Orthic triangle and Euler line', 'The arc midpoint lemma',
+                        'Nine-point circle', 'Radical axes and radical center',
+                        'Tangents and the symmedian', 'Polars and harmonic division',
+                        'Solving an angle by bisection', 'Further reading']:
+            assert section in text, section
     for target in sorted(targets):
         assert target.startswith(base) and page.request.head(target).ok,target
     assert page.request.get(base+'manual.pdf').body()==Path('book/examples/tsqx_example.pdf').read_bytes()

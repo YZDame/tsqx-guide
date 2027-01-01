@@ -364,8 +364,8 @@ onUnmounted(() => {
       <a :href="link('svg')" target="_blank">{{
         t("手册原图 SVG", "Original SVG")
       }}</a>
-      <a :href="withBase('/manual.pdf')" target="_blank">{{
-        t("完整 PDF", "Manual (Chinese)")
+      <a :href="withBase(t('/manual.pdf', '/manual-en.pdf'))" target="_blank">{{
+        t("完整 PDF", "Book PDF")
       }}</a>
       <a :href="link('tsqx')" download>{{
         t("归档源码", "Original source")

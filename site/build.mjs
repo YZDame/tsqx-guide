@@ -1,4 +1,5 @@
-import { tutorials, cases } from "./english.mjs";
+import { tutorials, cases, sdkBuild, sdkExample, sdkUrl } from "./english.mjs";
+import { buildEnglishBook } from "./book.mjs";
 import {
   readFileSync as read,
   writeFileSync as write,
@@ -78,6 +79,7 @@ for (const path of [
   cp("book/" + path, out + (routes[basename(path)] || basename(path)));
 }
 cp("site/reflection.svg", out + "reflection.svg");
+cp("site/icon.png", out + "icon.png");
 const source = (path) => read("book/" + path, "utf8");
 const intro = source("README.md").split(/^## 第 3 步：.*$/m);
 const syntax = source("docs/syntax-reference.md").split(/(?=^## 6\. )/m);
@@ -149,8 +151,25 @@ const ai =
     "对称点与第二交点",
     source("examples/figures/reflection.tsqx"),
   );
+const zhSdk = `
+## 在 JavaScript 中嵌入预览
+
+[TSQX Core SDK](${sdkUrl}) 提供 TSQX Compiler 共用的 TypeScript 核心，支持浏览器、Web Worker 和 Node.js 的 ESM 环境。npm 安装以上架情况为准。
+
+${fence("npm view tsqx-core version\nnpm install tsqx-core", "bash")}
+
+无须 npm 账号也可从源码构建。在 Compiler 仓库根目录运行以下命令。
+
+${fence(sdkBuild, "bash")}
+
+在应用目录运行 ${tick}npm install /path/to/tsqx-compiler/dist/tsqx-core-<version>.tgz${tick}，以生成的压缩包路径和版本替换示例值。安装后即可导入。
+
+${fence(sdkExample, "js")}
+
+预览前请检查诊断信息和几何约束报告。${tick}result.transpiled?.asy${tick} 可提供生成的 Asymptote 源码。浏览器仅预览受支持的构造，正式排版请使用 Asymptote 与 TeX。
+`;
 const guides = [
-  chapter("start", "安装与第一张图", intro[0]),
+  chapter("start", "安装与第一张图", intro[0] + "\n\n" + zhSdk),
   chapter("syntax", "V2 基础语法与几何构造", syntax[0]),
   chapter("checks", "原生代码与几何断言", syntax[1]),
   chapter("ai", "用 AI 画几何题", ai),
@@ -173,9 +192,11 @@ const home = chapter(
   "index",
   "首页",
   intro[0].split("\n")[2] +
-    "\n\n[打开在线作图](playground.html)\n\n## 配套工具\n\n- [上游语言与 CLI](https://github.com/vEnhance/tsqx) · 查阅 V2 规范，安装命令行工具。\n- [VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · 在编辑器中实时预览和拖动几何点。\n- [AI 作图技能](https://github.com/YZDame/tsqx-gen-skill) · 让 Codex 从题干生成作图源码。\n\n安装好 Node.js 和 Git 后，在终端运行以下命令，为 Codex 全局安装 `tsqx-gen`。确认安装后，新开一个 Codex 会话。\n\n" +
+    "\n\n[打开在线作图](playground.html)\n\n## 配套工具\n\n- [上游语言与 CLI](https://github.com/vEnhance/tsqx) · 查阅 V2 规范，安装命令行工具。\n- [VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · 在编辑器中实时预览和拖动几何点。\n- [AI 作图技能](https://github.com/YZDame/tsqx-gen-skill) · 让 Codex 从题干生成作图源码。\n- [TypeScript SDK](" +
+    sdkUrl +
+    ") · 将浏览器预览和诊断集成到自己的应用。\n- TSQX 作图手册 · [中文 PDF](/manual.pdf) / [English PDF](/manual-en.pdf)。\n\n安装好 Node.js 和 Git 后，在终端运行以下命令，为 Codex 全局安装 `tsqx-gen`。确认安装后，新开一个 Codex 会话。\n\n" +
     install +
-    "\n\n## 从第一张图开始\n\n先读[安装与第一张图](start.html)，再查阅 [V2 语法](syntax.html)。已有基础的读者可以直接进入[经典例题](lesson-1.html)，或[下载完整 PDF](manual.pdf)。\n\n## 九点圆\n\n![九点圆](/fig4_ninepoint.svg)\n\n三边中点、三高垂足和三个欧拉中点位于同一个圆上。对照[九点圆例题](lesson-4.html)，查看各点的构造和共圆断言。",
+    "\n\n## 从第一张图开始\n\n先读[安装与第一张图](start.html)，再查阅 [V2 语法](syntax.html)。已有基础的读者可以直接进入[经典例题](lesson-1.html)，或[下载中文 PDF](manual.pdf)。\n\n## 九点圆\n\n![九点圆](/fig4_ninepoint.svg)\n\n三边中点、三高垂足和三个欧拉中点位于同一个圆上。对照[九点圆例题](lesson-4.html)，查看各点的构造和共圆断言。",
 );
 write(
   "site/.vitepress/nav.json",
@@ -235,6 +256,8 @@ const enHome = english(
 - [TSQX language and CLI](https://github.com/vEnhance/tsqx) · Read the V2 specification and install the compiler.
 - [VS Code extension](https://marketplace.visualstudio.com/items?itemName=LYDT.tsqx-compiler) · Edit, preview and drag points in VS Code.
 - [AI drawing skill](https://github.com/YZDame/tsqx-gen-skill) · Turn a problem statement into TSQX with Codex.
+- [TypeScript SDK](${sdkUrl}) · Embed geometry previews and diagnostics in your app.
+- TSQX Book · [English PDF](/manual-en.pdf) / [中文 PDF](/manual.pdf).
 
 With Node.js and Git installed, run this command to install **tsqx-gen** globally for Codex. Confirm the installation and start a new session.
 
@@ -242,7 +265,7 @@ ${install}
 
 ## Your first diagram
 
-[Get started](/start.html), explore [V2 syntax](/syntax.html) or go straight to [worked examples](/lesson-1.html). The [original PDF](/manual.pdf) is in Chinese.
+[Get started](/start.html), explore [V2 syntax](/syntax.html) or go straight to [worked examples](/lesson-1.html). For offline reading, [download the English book](/manual-en.pdf).
 
 ## Nine-point circle
 
@@ -288,4 +311,24 @@ write(
   ]),
 );
 
+buildEnglishBook(
+  tutorials.map(([title, body], i) => ({
+    title,
+    body,
+    figure:
+      i === 3
+        ? {
+            title: "Reflections and the second intersection",
+            src: source("examples/figures/reflection.tsqx"),
+          }
+        : null,
+  })),
+  cases.map(([title, intro, steps], i) => ({
+    ...lessons[i],
+    title,
+    intro,
+    steps,
+  })),
+  out + "manual-en.pdf",
+);
 cp("node_modules/lucide-static/LICENSE", out + "lucide-license.txt");

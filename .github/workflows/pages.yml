@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y poppler-utils fonts-noto-cjk
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils fonts-noto-cjk pandoc librsvg2-bin texlive-latex-extra texlive-fonts-recommended lmodern
       - run: npm ci && npm run build && node site/play/verify.mjs
       - run: |
           python3 -m pip install playwright
@@ -48,7 +48,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends asymptote poppler-utils fonts-noto-cjk texlive-latex-extra texlive-fonts-recommended ghostscript
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends asymptote poppler-utils fonts-noto-cjk texlive-latex-extra texlive-fonts-recommended ghostscript pandoc librsvg2-bin lmodern
       - run: npm ci && node site/play/bundle.mjs && node site/build.mjs && node site/play/verify.mjs --pdf
   deploy:
     if: github.ref == 'refs/heads/main'
@@ -68,6 +68,6 @@ jobs:
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for file in index.html zh/index.html zh/playground.html en/playground.html playground.html preview.js syntax.html lesson-4.html manual.pdf; do
+          for file in index.html zh/index.html zh/playground.html en/playground.html playground.html preview.js syntax.html lesson-4.html manual.pdf manual-en.pdf icon.png; do
             curl -fsSL --retry 5 --retry-all-errors "${SITE%/}/$file" -o /dev/null
           done
