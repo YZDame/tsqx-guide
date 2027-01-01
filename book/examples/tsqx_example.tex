@@ -172,7 +172,7 @@ TSQX 是 Evan Chen 与 CJ Quines 开发的平面几何纯文本作图工具。�
     \midrule
     写法直观度 & 常需手算坐标或嵌套投影语法 & 鼠标拖拽直观，但导出脚本难手改 & 严谨完整，但需声明类型和逐个贴标签 & 直接写 \code{incenter}、\code{foot}、\code{extension} \\
     代码长度 & 约 50--120 行 & 脚本较冗长 & 约 25--50 行 & 约 10--25 行 \\
-    数学校验 & 易凑近似坐标 & 交互拖图准确 & 支持 \code{assert()} 验算 & 支持 \code{!assert()} 与几何断言 \\
+    数学校验 & 易凑近似坐标 & 交互拖图准确 & 支持 \code{assert()} 验算 & 支持 \code{!assert()} 与几何校验 \\
     换配色与复用 & 需自写样式宏 & 需逐张重导出 & 需自封装画笔 & 主题脚本一键切换彩印/黑白 \\
     最适合场景 & 示意图、数轴与流程图 & 课堂动态演示 & 复杂曲面与精密绘图 & 讲义、试卷与竞赛题图 \\
     \bottomrule
@@ -270,7 +270,7 @@ asy -f pdf demo.asy
 \chapter{从零学会基本语法}
 % ============================================================================
 
-TSQX 的整个语法其实围绕着一句朴素的话展开：\textbf{空格用来分隔参数，连在一起写的东西结合得更紧}。比如 \code{foot A B C} 就是 \code{foot(A, B, C)}，而 \code{midpoint B--C} 就是 \code{midpoint(B--C)}。下面按画图的自然顺序逐一展开。
+TSQX 的整个语法其实围绕着一句朴素的话展开：\textbf{空格用来分隔参数，连在一起写的东西结合得更紧}。比如 \code{foot A B C} 就是 \code{foot(A, B, C)}，而 \code{midpoint B--C} 就是 \code{midpoint(B--C)}。下面按实际画图的顺序逐一展开。
 
 \section{定义点、控制黑点与标签方向}
 
@@ -313,7 +313,7 @@ TSQX 的整个语法其实围绕着一句朴素的话展开：\textbf{空格用�
     \toprule
     类型 & 示例 & 翻译结果 & 常用场合 \\
     \midrule
-    角度     & 30     & dir(30)             & 最精准，微调几度避开线 \\
+    角度     & 30     & dir(30)             & 最精确，可微调 \\
     罗盘方位 & NE     & plain.NE            & 快速放到八个方向之一 \\
     加权罗盘 & 4E2N   & 4*plain.E+2*plain.N & 按比例把标签推远一些 \\
     极径偏移 & 1.5R30 & 1.5*dir(30)         & 沿 \code{30} 度拉远 \code{1.5} 倍 \\
@@ -416,7 +416,7 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开
 
 \section{用 \code{!} 插入原生 Asymptote 与常用命令选项}
 
-遇到 TSQX 简写覆盖不到的需求（比如画直角记号、保存临时圆路径、写循环求解或几何断言），只需在行首加一个 \code{!}，整行就会原样交给 Asymptote：
+遇到 TSQX 简写覆盖不到的需求（比如画直角记号、保存临时圆路径、写循环求解或几何校验），只需在行首加一个 \code{!}，整行就会原样交给 Asymptote：
 
 \begin{lstlisting}[language={}]
 !markrightangle(A, D, C);          // 画原生直角记号（返回 void，须带 !）
@@ -462,7 +462,7 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开
 \begin{itemize}
   \item \textbf{一眼看穿对错}：教练或老师十秒钟就能读完构造链，确认有没有用猜测坐标偷懒。
   \item \textbf{精确计算不靠蒙}：垂足、交点、外心、反射全由 Asymptote 实时算出。
-  \item \textbf{断言替你兜底}：只要加上几行 \code{!assert} 或 \code{!check\_*}，几何条件稍有偏差，编译直接报错。
+  \item \textbf{校验替你兜底}：只要加上几行 \code{!assert} 或 \code{!check\_*}，几何条件稍有偏差，编译直接报错。
   \item \textbf{微调成本极低}：图画好了只有两个字母叠在一起？改一个方向角（如 \code{NW} 改 \code{SW}）就行。
 \end{itemize}
 
@@ -480,13 +480,13 @@ git clone https://github.com/YZDame/tsqx-gen-skill.git \
   \item \code{Assumptions}：明确列出哪些自由点位置或朝向是它为了好看做的取舍，而不是题设条件。
   \item \code{Geometry Parse}：拆解自由点、派生点和约束关系，防止漏掉条件或偷换概念。
   \item \code{TSQX}：可直接保存运行的代码。
-  \item \code{Checks}：建议或已附带的几何断言结果与检查说明。
+  \item \code{Checks}：建议或已附带的几何校验结果与检查说明。
   \item \code{Open Questions}：如果题干有歧义或缺失条件，会在这里直接问你。
 \end{enumerate}
 
 \section{完整中文例题实战}
 
-下面用一道直观的综合练习题，完整走一遍“发题 -> 看五段输出 -> 预览与断言验算 -> 微调标签”的过程。
+下面用一道直观的综合练习题，完整走一遍“发题 -> 看五段输出 -> 预览与校验 -> 微调标签”的过程。
 
 \medskip
 \noindent\textbf{例题}：在平面直角坐标系中，已知 \(B(0,0)\)、\(C(4,0)\)、\(A(3,3)\)。作 \(A\) 在直线 \(BC\) 上的垂足 \(D\)，取 \(BC\) 中点 \(M\)；作 \(A\) 关于直线 \(BC\) 的轴对称点 \(P\)，以及 \(A\) 关于点 \(M\) 的中心对称点 \(Q\)。再以 \(M\) 为圆心、\(MB\) 为半径作圆，求该圆与直线 \(BA\) 除 \(B\) 外的第二个交点 \(T\)。请画出示意图并验证关键几何关系。
@@ -500,8 +500,8 @@ git clone https://github.com/YZDame/tsqx-gen-skill.git \
   圆 (M, MB) 与直线 BA 除 B 外的另一交点为 T。
 - 用途：讲义例题插图，保留清晰的对称连线和圆周。
 - 朝向：底边 BC 水平，标注 A, B, C, D, M, P, Q, T，避免标签压线。
-- 验证：请附上断言，验证 P=(3,-3)、Q=(1,-3)、
-  BC 与 AP 的交点 X 与 D 重合、以及 TM=BM。
+- 验证：请附上校验结果，并核对 P=(3,-3)、Q=(1,-3)、
+  BC 与 AP 的交点 X 与 D 重合，以及 TM=BM。
 \end{lstlisting}
 
 \medskip
@@ -523,9 +523,9 @@ git clone https://github.com/YZDame/tsqx-gen-skill.git \
 
 这份 19 行的代码刚好把第 2 章的核心技巧串在了一起：
 \begin{itemize}
-  \item \textbf{隐藏中间量}：第 8 行 \code{V := C - B} 演示了如何用 \code{:=} 悄悄定义辅助向量而不扰乱画面；第 9 行 \code{X := intersectionpoints(B--C,A--P)[0]} 同样隐藏，只用于第 10 行的断言 \code{!assert(abs(X-D)<1e-7);}。
+  \item \textbf{隐藏中间量}：第 8 行 \code{V := C - B} 演示了如何用 \code{:=} 悄悄定义辅助向量而不扰乱画面；第 9 行 \code{X := intersectionpoints(B--C,A--P)[0]} 同样隐藏，只用于第 10 行的校验 \code{!assert(abs(X-D)<1e-7);}。
   \item \textbf{安全第二交点}：第 11 行 \code{T NW = second M B A} 精确算出圆 \((M, MB)\) 与直线 \(BA\) 的第二交点 \(T(2,2)\)，不依赖圆弧绘制起点。
-  \item \textbf{四条断言兜底}：加上第 10 行的重合断言共四条，最后三行分别校验 \(P=(3,-3)\)、\(Q=(1,-3)\) 与 \(TM=BM\)，编译通过就意味着位置分毫不差。
+  \item \textbf{四条校验兜底}：加上第 10 行的重合校验，共四条；最后三行分别核对 \(P=(3,-3)\)、\(Q=(1,-3)\) 与 \(TM=BM\)，编译通过就意味着位置分毫不差。
   \item \textbf{顺手微调标签}：看图~\ref{fig:reflection} 时，若觉得某个字母压线，只需要改那一行的方向词——源码里把 \code{D} 放到 \code{NW}、\code{M} 放到 \code{SE}（避开虚线 \(AQ\)）、\code{T} 放到 \code{NW}，整张图就清爽了。
 \end{itemize}
 
@@ -561,7 +561,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
 
 \begin{itemize}
   \item \textbf{想画什么}：三角形 \(ABC\)、内心 \(I\)、内切圆，以及内切圆在三边上的三个切点 \(D, E, F\)。
-  \item \textbf{构造思路}：用 \code{\textasciitilde{}triangle} 快速摆出三角形，求内心 \code{I = incenter A B C}，再向三边分别作垂足得到切点。用三条断言验证 \(ID \perp BC\) 以及 \(ID = IE = IF\)。
+  \item \textbf{构造思路}：用 \code{\textasciitilde{}triangle} 快速摆出三角形，求内心 \code{I = incenter A B C}，再向三边分别作垂足得到切点。用三条校验确认 \(ID \perp BC\) 以及 \(ID = IE = IF\)。
   \item \textbf{本例新技巧}：首次使用 \code{ldgeo.asy} 的语义画笔（\code{fill1 / given}、\code{fill2 / circ2}、\code{aux}、\code{key}）和可以直接加 \code{/ mark} 绘制的 \code{rightanglemark} 直角记号，无需手写 \code{!}。
 \end{itemize}
 
@@ -578,7 +578,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
 
 \begin{itemize}
   \item \textbf{想画什么}：三角形 \(ABC\)、外接圆、垂足三角形 \(DEF\)，以及连接外心 \(O\)、重心 \(G\)、垂心 \(H\) 的欧拉线。
-  \item \textbf{构造思路}：分别调用 \code{circumcenter}、\code{orthocenter}、\code{centroid} 算出三心，再从 \(H\) 向三边作垂足得 \(D, E, F\)。断言校验 \(AD \perp BC\) 和 \(O, G, H\) 共线。
+  \item \textbf{构造思路}：分别调用 \code{circumcenter}、\code{orthocenter}、\code{centroid} 算出三心，再从 \(H\) 向三边作垂足得 \(D, E, F\)。再校验 \(AD \perp BC\) 和 \(O, G, H\) 共线。
   \item \textbf{本例新技巧}：自由调整顶点角度（\code{dir 105}、\code{dir 215}、\code{dir 330}）让欧拉线舒展好读；使用 \code{!check\_collinear(O, G, H, ...)} 验证三点共线。
 \end{itemize}
 
@@ -595,7 +595,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
 
 \begin{itemize}
   \item \textbf{想画什么}：三角形 \(ABC\)、内心 \(I\)、不含 \(A\) 的弧 \(BC\) 中点 \(L\)、\(A\)-旁心 \(I_A\)，以及以 \(L\) 为圆心、同时经过 \(B, I, C, I_A\) 的圆。
-  \item \textbf{构造思路}：由于 \(B = \operatorname{dir}(210)\)、\(C = \operatorname{dir}(330)\)，劣弧 \(BC\) 的中点刚好是 \code{L = dir 270}。由鸡爪定理知 \(L\) 为 \(II_A\) 中点，故直接写 \code{I\_A = (2*L-I)} 即可得到旁心，随后断言 \(LB = LI = LC = LI_A\)。
+  \item \textbf{构造思路}：由于 \(B = \operatorname{dir}(210)\)、\(C = \operatorname{dir}(330)\)，劣弧 \(BC\) 的中点刚好是 \code{L = dir 270}。由鸡爪定理知 \(L\) 为 \(II_A\) 中点，故直接写 \code{I\_A = (2*L-I)} 即可得到旁心，随后校验 \(LB = LI = LC = LI_A\)。
   \item \textbf{本例新技巧}：引入下标点名 \code{I\_A} 与向量算式 \code{(2*L-I)}；更重要的是展示了\textbf{填色与描边分离}——先写两行 \code{fill1 / nullpen} 和 \code{fill2 / nullpen} 把色块铺在底层，再画 \code{unitcircle}、\code{CP L I} 和各条线段，线条边缘无比干净。
 \end{itemize}
 
@@ -613,7 +613,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
 \begin{itemize}
   \item \textbf{想画什么}：三角形 \(ABC\) 的三边中点 \(M_a, M_b, M_c\)、三高垂足 \(D, E, F\)、欧拉中点（\(AH, BH, CH\) 中点）\(K_a, K_b, K_c\)，以及穿过这九个点的九点圆与圆心 \(N\)。
   \item \textbf{构造思路}：先求垂心 \(H\)，再分别用 \code{midpoint B--C} 和 \code{foot A B C} 求出各点；九点圆就是中点三角形 \(M_aM_bM_c\) 的外接圆，圆心为 \code{circumcenter M\_a M\_b M\_c}。
-  \item \textbf{本例新技巧}：用 \code{!check\_cyclic(M\_a, M\_b, M\_c, D, ...)} 断言四点共圆；面对点多线密的图形，继续沿用“先铺无边框底色、再画圆、再画骨架与辅助线”的叠放次序，并逐一指定每个点的极角避免撞车。
+  \item \textbf{本例新技巧}：用 \code{!check\_cyclic(M\_a, M\_b, M\_c, D, ...)} 校验四点共圆；面对点多线密的图形，继续沿用“先铺无边框底色、再画圆、再画骨架与辅助线”的叠放次序，并逐一指定每个点的极角避免撞车。
 \end{itemize}
 
 \lstinputlisting[language={}]{figures/fig4_ninepoint.tsqx}
@@ -630,7 +630,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
 \begin{itemize}
   \item \textbf{想画什么}：两两相交的三个圆 \(\omega_1, \omega_2, \omega_3\)、它们的三条两两根轴以及交汇于一点的根心 \(R\)。
   \item \textbf{构造思路}：用 \code{!} 行定义三条圆路径 \code{w1, w2, w3}，再调用 \code{ldgeo.asy} 的 \code{radicalAxis(O1, r1, O2, r2, halfLen)} 生成三段根轴路径 \code{r12, r23, r31}，最后用 \code{R = IP r12 r23} 求根心。
-  \item \textbf{本例新技巧}：演示如何在 \code{!} 原生行里定义 Asymptote \code{path} 变量后，直接在 TSQX 行里拿来求交（\code{IP r12 r23}）和绘制（\code{w1 / fill1 / nullpen}、\code{r12 / key}）；并用 \code{point(r12, 0)}、\code{point(r12, 1)} 取出路径端点做垂直与共线断言。
+  \item \textbf{本例新技巧}：演示如何在 \code{!} 原生行里定义 Asymptote \code{path} 变量后，直接在 TSQX 行里拿来求交（\code{IP r12 r23}）和绘制（\code{w1 / fill1 / nullpen}、\code{r12 / key}）；并用 \code{point(r12, 0)}、\code{point(r12, 1)} 取出路径端点做垂直与共线校验。
 \end{itemize}
 
 \lstinputlisting[language={}]{figures/fig5_radical_axis.tsqx}
@@ -689,7 +689,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
 \begin{figure}[H]
   \centering
   \includegraphics[width=7.5cm]{figures/fig8_solver_assert.pdf}
-  \caption{例 8：隐式角度条件二分求解与断言验证（\texttt{figures/fig8\_solver\_assert.tsqx}）}
+  \caption{例 8：隐式角度条件二分求解与校验（\texttt{figures/fig8\_solver\_assert.tsqx}）}
   \label{fig:ex8}
 \end{figure}
 
@@ -747,7 +747,7 @@ python3 scripts/verify_tsqx_pipeline.py --theme none --pre --no-pdf \
   \begin{minipage}[t]{0.48\linewidth}
     \centering
     \includegraphics[width=5.5cm]{figures/theme_demo_latte.pdf}\\
-    {\small \code{latte}（柔和纸感浅色）}
+    {\small \code{latte}（清新自然，带着柔和的纸感）}
   \end{minipage}
 
   \vspace{0.55em}
@@ -870,7 +870,7 @@ sh book/examples/build.sh
                       & tangentPt P O A n / tangentPtR P O r n & 圆外点作切线切点（\code{n=1} 逆 / \code{2} 顺） \\
                       & rightanglemark / anglemark / pathtick & 直角标 / 角弧 / 等长刻度 \\
                       & radicalAxis O1 r1 O2 r2 halfLen & 两圆根轴路径 \\
-    几何断言 & !assert(条件); & 原生通用断言 \\
+    几何校验 & !assert(条件); & 原生通用校验 \\
              & !check\_perp / check\_parallel / check\_collinear & 垂直 / 平行 / 共线 \\
              & !check\_on\_circle / check\_cyclic / check\_equal\_dist & 点在圆上 / 共圆 / 等距 \\
     常用令牌 & given / aux / aux2 / key / accent & 骨架 / 辅助线 / 主次焦点 \\

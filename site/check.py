@@ -18,7 +18,7 @@ with sync_playwright() as p:
     page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.goto(base+'zh/')
     page.locator('.VPNavBarSearch button').first.click()
-    for term, target in [('九点圆','lesson-4'), ('第二交点','ai'), ('check_perp','lesson-1'), ('断言','checks')]:
+    for term, target in [('九点圆','lesson-4'), ('第二交点','ai'), ('check_perp','lesson-1'), ('校验','checks')]:
         page.locator('.search-input').fill(term)
         page.locator(f'.results a[href*="/{target}.html"]').first.wait_for()
     page.keyboard.press('Escape')
