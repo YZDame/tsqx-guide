@@ -1,10 +1,43 @@
 import { defineConfig } from "vitepress";
 import english from "./en-nav.json";
 import sidebar from "./nav.json";
+const base = "/tsqx-guide/";
+const icon = base + "icon.png";
+const shareImage = "https://yzdame.github.io" + icon;
+
 export default defineConfig({
   lang: "zh-CN",
   title: "TSQX 作图手册",
-  base: "/tsqx-guide/",
+  base,
+  head: [["link", { rel: "icon", type: "image/png", href: icon }]],
+  transformHead({ pageData }) {
+    const zh = pageData.relativePath.startsWith("zh/");
+    const siteName = zh ? "TSQX 作图手册" : "TSQX Guide";
+    const description =
+      pageData.frontmatter.description ||
+      (zh
+        ? "中文几何作图教程与竞赛例题"
+        : "Geometry tutorials and interactive constructions");
+    const title = pageData.relativePath.endsWith("index.md")
+      ? siteName
+      : pageData.title + " · " + siteName;
+    return [
+      ["meta", { property: "og:site_name", content: siteName }],
+      ["meta", { property: "og:title", content: title }],
+      ["meta", { property: "og:description", content: description }],
+      ["meta", { property: "og:locale", content: zh ? "zh_CN" : "en_US" }],
+      ["meta", { property: "og:image", content: shareImage }],
+      ["meta", { property: "og:image:type", content: "image/png" }],
+      ["meta", { property: "og:image:width", content: "512" }],
+      ["meta", { property: "og:image:height", content: "512" }],
+      [
+        "meta",
+        { property: "og:image:alt", content: zh ? "TSQX 图标" : "TSQX icon" },
+      ],
+      ["meta", { name: "twitter:card", content: "summary" }],
+      ["meta", { name: "twitter:image", content: shareImage }],
+    ];
+  },
   srcDir: "content",
   outDir: "../dist",
   description: "中文几何作图教程与竞赛例题",
@@ -57,8 +90,8 @@ export default defineConfig({
           { text: "Chapters", items: english },
           { text: "Playground", link: "/playground" },
           {
-            text: "PDF (中文)",
-            link: "/tsqx-guide/manual.pdf",
+            text: "Book PDF",
+            link: "/tsqx-guide/manual-en.pdf",
             target: "_blank",
           },
         ],

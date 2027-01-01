@@ -1,0 +1,19 @@
+\definecolor{guideink}{HTML}{1C313A}
+\definecolor{guidelink}{HTML}{146A77}
+\definecolor{guidecode}{HTML}{F0F5F5}
+\addtokomafont{disposition}{\color{guideink}}
+\setkeys{Gin}{keepaspectratio}
+\publishers{\includegraphics[width=78mm]{fig4_ninepoint.pdf}\\[1.5em]
+  \small\href{https://yzdame.github.io/tsqx-guide/}{TSQX Guide}}
+\AtBeginDocument{\hypersetup{linkcolor=guidelink,urlcolor=guidelink}}
+\lstset{
+  basicstyle=\footnotesize\ttfamily,
+  backgroundcolor=\color{guidecode},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.45em,
+  xrightmargin=0.45em
+}
+\lstdefinelanguage{tsqx}{morecomment=[l]{\#},morestring=[b]"}
