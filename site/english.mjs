@@ -233,7 +233,7 @@ export const cases = [
   [
     "Incenter and contact points",
     "Construct the incenter $I$ of $ABC$. Drop perpendiculars to the three sides to locate the contact points $D,E,F$.",
-    "Start with ${code('~triangle A B C')}. The three checks verify that $ID$ is perpendicular to $BC$ and $ID=IE=IF$. Use **rightanglemark** to mark the foot.",
+    `Start with ${code("~triangle A B C")}. The three checks verify that $ID$ is perpendicular to $BC$ and $ID=IE=IF$. Use **rightanglemark** to mark the foot.`,
   ],
   [
     "Orthic triangle and Euler line",

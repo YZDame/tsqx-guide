@@ -51,6 +51,8 @@ with sync_playwright() as p:
                 for img in page.locator('main img').all():
                     img.scroll_into_view_if_needed()
                     page.wait_for_function('Array.from(document.querySelectorAll("main img")).every(i=>i.naturalWidth>0)')
+                if url == base + 'lesson-1.html':
+                    assert page.locator('main p code', has_text='~triangle A B C').count() == 1
                 if 'lesson-' in url or 'ai.html' in url:
                     href=page.locator('.tsqx-example a[download]').evaluate('e=>e.href')
                     assert page.request.get(href).body()==Path('book/examples/figures',href.split('/')[-1]).read_bytes()
@@ -87,6 +89,7 @@ with sync_playwright() as p:
         pdf = Path(stage, 'manual-en.pdf')
         pdf.write_bytes(result.body())
         text = check_output(['pdftotext', str(pdf), '-'], text=True)
+        assert 'Start with ~triangle A B C.' in text
         for section in ['TSQX Book', 'Getting started', 'V2 syntax and constructions',
                         'Native code and checks', 'Drawing with AI', 'Themes and semantic pens',
                         'Export and LaTeX', 'Troubleshooting', 'Incenter and contact points',
