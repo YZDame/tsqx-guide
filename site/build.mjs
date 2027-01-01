@@ -145,7 +145,7 @@ const ai =
   tick +
   "second" +
   tick +
-  " 求另一个交点。脚本中的四条断言按数值容差检查结果。\n\n" +
+  " 求另一个交点。脚本用四条校验按数值容差检查结果。\n\n" +
   example(
     "reflection",
     "对称点与第二交点",
@@ -171,7 +171,7 @@ ${fence(sdkExample, "js")}
 const guides = [
   chapter("start", "安装与第一张图", intro[0] + "\n\n" + zhSdk),
   chapter("syntax", "V2 基础语法与几何构造", syntax[0]),
-  chapter("checks", "原生代码与几何断言", syntax[1]),
+  chapter("checks", "原生代码与几何校验", syntax[1]),
   chapter("ai", "用 AI 画几何题", ai),
   chapter("themes", "语义画笔与主题", theme[0]),
   chapter("export", "批量导出与 LaTeX 排版", theme[1]),
@@ -196,7 +196,7 @@ const home = chapter(
     sdkUrl +
     ") · 将浏览器预览和诊断集成到自己的应用。\n- TSQX 作图手册 · [中文 PDF](/manual.pdf) / [English PDF](/manual-en.pdf)。\n\n安装好 Node.js 和 Git 后，在终端运行以下命令，为 Codex 全局安装 `tsqx-gen`。确认安装后，新开一个 Codex 会话。\n\n" +
     install +
-    "\n\n## 从第一张图开始\n\n先读[安装与第一张图](start.html)，再查阅 [V2 语法](syntax.html)。已有基础的读者可以直接进入[经典例题](lesson-1.html)，或[下载中文 PDF](manual.pdf)。\n\n## 九点圆\n\n![九点圆](/fig4_ninepoint.svg)\n\n三边中点、三高垂足和三个欧拉中点位于同一个圆上。对照[九点圆例题](lesson-4.html)，查看各点的构造和共圆断言。",
+    "\n\n## 从第一张图开始\n\n先读[安装与第一张图](start.html)，再查阅 [V2 语法](syntax.html)。已有基础的读者可以直接进入[经典例题](lesson-1.html)，或[下载中文 PDF](manual.pdf)。\n\n## 九点圆\n\n![九点圆](/fig4_ninepoint.svg)\n\n三边中点、三高垂足和三个欧拉中点位于同一个圆上。对照[九点圆例题](lesson-4.html)，查看各点的构造和共圆校验。",
 );
 write(
   "site/.vitepress/nav.json",
