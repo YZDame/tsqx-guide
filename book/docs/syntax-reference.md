@@ -1,7 +1,7 @@
 # TSQX 语法速查手册
 
-这份手册按你真正写图的顺序组织：先看懂一张完整的图，再查点、线、圆、几何构造函数，最后了解算式细节、原生 Asymptote 和常用命令行参数。
-想从头搭配例题学习，也可以阅读[完整中文手册 PDF](../examples/tsqx_example.pdf)。
+这份手册按实际画图的顺序组织：先看懂一张完整的图，再查点、线、圆、几何构造函数，最后了解算式细节、原生 Asymptote 和常用命令行参数。
+想结合例题从头学习，也可以阅读[完整中文手册 PDF](../examples/tsqx_example.pdf)。
 
 ## 1. 第一张完整例子
 
@@ -29,7 +29,7 @@ asy -f pdf demo_alt.asy
 `#` 开头的是注释，不会被当成绘图指令。
 你也可以直接拿仓库里的 [`demo.txt`](../examples/figures/demo.txt) 练手，`.txt` 和 `.tsqx` 后缀效果完全一样。
 
-记住 TSQX 最核心的一条规则就够读懂大半代码：**空格用来分隔参数，连在一起写的内容结合更紧。** 例如 `foot A B C` 等价于 `foot(A, B, C)`，`midpoint B--C` 等价于 `midpoint(B--C)`。
+记住 TSQX 最核心的一条规则，大半代码就都能读懂：**空格用来分隔参数，连在一起写的内容结合更紧。** 例如 `foot A B C` 等价于 `foot(A, B, C)`，`midpoint B--C` 等价于 `midpoint(B--C)`。
 
 ## 2. 定义点、控制黑点与标签位置
 
@@ -55,7 +55,7 @@ asy -f pdf demo_alt.asy
 
 | 写法类型   | 示例     | 翻译结果              | 常见用途                  |
 | ---------- | -------- | --------------------- | ------------------------- |
-| 角度       | `30`     | `dir(30)`             | 最精准，顺时针/逆时针微调 |
+| 角度       | `30`     | `dir(30)`             | 最精确，可微调            |
 | 罗盘方位   | `NE`     | `plain.NE`            | 快速放在右上、左下等八方  |
 | 加权罗盘   | `4E2N`   | `4*plain.E+2*plain.N` | 向特定方向拉得更远        |
 | 极径 + 角度| `1.5R30` | `1.5*dir(30)`         | 沿 30° 方向按 1.5 倍偏移  |
@@ -152,7 +152,7 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开，
 
 ## 5. 坐标、算式与容易踩坑的细节
 
-掌握下面 5 条细节，能避开 90% 的语法报错：
+留意下面 5 条细节，大多数语法报错都能避开：
 
 1. **坐标对必须加括号**：写成 `A = (1, 2)`，不要写成 `A = 1, 2`。
 2. **常规四则运算可直接写**：`M = (A+B)/2`、`I_A = (2*L-I)`、`P = (A)+B` 都完全合法。但在复杂表达式里把函数调用和乘法混写时，请用括号或函数调用形式明确范围：
@@ -161,7 +161,7 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开，
 3. **函数名和 `(` 之间不要有空格**：
    - `f(A, B)`（无空格）表示双参数函数调用。
    - `f (A, B)`（有空格）表示把二元组 `(A, B)` 当作**单个参数**传给 `f`（即 `f((A, B))`）。
-4. **看清减号的空格**：负号前有空格、后无空格时，表示传入一个**新的负参数**；其他情况都是**减法**。
+4. **分清减号两边的空格**：负号前有空格、后无空格时，表示传入一个**新的负参数**；其他情况都是**减法**。
    - `f A -B` -> `f(A, -B)`（两个参数：`A` 和 `-B`）
    - `f A - B` -> `f(A-B)`（一个参数：差向量 `A-B`）
    - `rotate -30 E` -> `rotate(-30, E)`
@@ -170,11 +170,11 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开，
    - `A--B /red`（只有一侧有空格）会直接报语法错误。
    - 另外，TSQX 表达式不支持 `^` 作为幂运算符；需要乘方时请改写为 `x*x` 或放进 `!` 原生行里。
 
-## 6. `!` 原生 Asymptote、断言、`ldgeo.asy` 与命令行参数
+## 6. `!` 原生 Asymptote、校验、`ldgeo.asy` 与命令行参数
 
 ### 6.1 `!` 插入原生 Asymptote 代码
 
-以 `!` 开头的行会原样复制到生成的 `.asy` 文件中（包括该行里的 `#` 也不会被当成注释）。它常用于三件事：
+以 `!` 开头的行会原样复制到生成的 `.asy` 文件中（包括该行里的 `#` 也不会被当成注释）。常见用法有三种：
 
 - **画原生标记**（返回 `void`，只能放 `!` 行）：
 
@@ -185,7 +185,7 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开，
 
 - **定义临时路径或写数值求解**：如 `!path w = circumcircle(A, B, C);`，然后就可以在 TSQX 行里直接引用 `w`。
 
-- **写几何断言验算**：
+- **用原生语句做几何校验**：
 
   ```text
   !assert(abs(X-D) < 1e-7);
@@ -196,7 +196,7 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开，
 > 注意：TSQX 内置简写（如 `foot`、`CR`、`CP`、`IP`、`OP`、`second`、`refl`、`reflpoint`）只会在 TSQX 行里展开。
 > 写进 `!` 原生行时，必须改用 Asymptote 原生写法（例如 `projection(A, B)*P`、`reflect(A, B)*P`、`circle(O, r)`）。
 
-### 6.2 `ldgeo.asy` 常用辅助函数与断言
+### 6.2 `ldgeo.asy` 常用辅助函数与校验
 
 如果通过 [`book/scripts/tsqx_theme.py`](../scripts/tsqx_theme.py) 编译，会自动注入 [`book/templates/tsqx/ldgeo.asy`](../templates/tsqx/ldgeo.asy)，提供下面这些常用几何工具：
 
@@ -211,12 +211,12 @@ A--D / dashed gray linewidth(0.8)         # 多个画笔属性用空格隔开，
 | `anglemark A B C [r]`                       | 在顶点 `B` 画不超过 180° 的角弧记号（返回 `path`）            |
 | `pathtick A B [n]`                          | 在线段 `AB` 中点画 `n` 道等长刻度线                           |
 | `radicalAxis O1 r1 O2 r2 [halfLen]`         | 两圆根轴线段路径                                              |
-| `!check_perp(A, B, C, D, "msg")`            | 断言 `AB ⊥ CD`                                                |
-| `!check_parallel(A, B, C, D, "msg")`        | 断言 `AB ∥ CD`                                                |
-| `!check_collinear(A, B, C, "msg")`          | 断言 `A, B, C` 三点共线                                       |
-| `!check_on_circle(P, O, A, "msg")`          | 断言 `P` 在以 `O` 为圆心过 `A` 的圆上                         |
-| `!check_cyclic(A, B, C, D, "msg")`          | 断言 `A, B, C, D` 四点共圆                                    |
-| `!check_equal_dist(A, B, C, D, "msg")`      | 断言 `AB = CD`                                                |
+| `!check_perp(A, B, C, D, "msg")`            | 校验 `AB ⊥ CD`                                                |
+| `!check_parallel(A, B, C, D, "msg")`        | 校验 `AB ∥ CD`                                                |
+| `!check_collinear(A, B, C, "msg")`          | 校验 `A, B, C` 三点共线                                       |
+| `!check_on_circle(P, O, A, "msg")`          | 校验 `P` 在以 `O` 为圆心过 `A` 的圆上                         |
+| `!check_cyclic(A, B, C, D, "msg")`          | 校验 `A, B, C, D` 四点共圆                                    |
+| `!check_equal_dist(A, B, C, D, "msg")`      | 校验 `AB = CD`                                                |
 
 关于配色画笔与主题切换，见[主题与排版指南](theme-guide.md)。
 
